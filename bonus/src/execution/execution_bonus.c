@@ -10,7 +10,7 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <stdio.h>
+#include "miniRT.h"
 
 void	execute_raytracing_bonus(void)
 {
