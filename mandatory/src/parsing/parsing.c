@@ -10,7 +10,7 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <stdio.h>
+#include "miniRT.h"
 
 void	parse_scene(char *filename)
 {
