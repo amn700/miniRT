@@ -1,0 +1,26 @@
+# Object files
+*.o
+
+# Library files
+*.a
+
+# Executables
+miniRT
+minirt
+
+# Build directories
+obj/
+build/
+
+# MLX42 build artifacts
+MLX42/build/
+
+# System files
+.DS_Store
+*~
+.#*
+
+# Editor files
+*.swp
+*.swo
+.vscode/settings.json
