@@ -34,11 +34,11 @@ bool	extract_camera(char *line, t_data *data)
 {
 	int  i = 0;
 	skip_spaces(line, &i);
-	data->cam.coord = (t_cords){0,0,0};
+	data->cam.coord = (t_cords){0,0,0,1};
 	// A normalized direction vector that shows where the camera looks
 	//Each component is a float, in the range [-1, 1].
 	// Must not be the zero vector (0,0,0).
-	data->cam.orient_v= (t_cords){0,0,0};
+	data->cam.orient_v= (t_cords){0,0,0,0};
 	//A positive integer, in degrees.
 	// Must be in the range [0, 180].
 	data->cam.fov = 0;
@@ -49,7 +49,7 @@ bool	extract_light(char *line, t_data *data)
 {
 	int  i = 0;
 	skip_spaces(line, &i);
-	data->light->coord = (t_cords){0,0,0};
+	data->light->coord = (t_cords){0,0,0,1};
 	// A floating-point value between 0.0 and 1.0
 	data->light->b_ratio = 0;
 	// Each component must be in the range 0–255
@@ -63,7 +63,7 @@ bool	duplication_check(char *line)
 	skip_spaces(line, &i);
 	if (line[i])
 		return (false);
-	
+	return (true);
 }
 
 bool	extract_data(char *file, t_data *data)
@@ -71,6 +71,7 @@ bool	extract_data(char *file, t_data *data)
 	char	*line;
 	int		fd;
 
+	(void)data;  // Mark as intentionally unused for now
 	fd = open (file, O_RDONLY , 0644);
 	if (fd < 0)
 		return (false);

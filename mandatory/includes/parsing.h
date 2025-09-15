@@ -1,6 +1,8 @@
 #ifndef PARSING_H
 #define PARSING_H
 
+#include <stdint.h>
+
 
 // <R,G,B>
 
@@ -39,6 +41,9 @@ typedef struct s_tuple
 	float	z;
 	int		w;
 }			t_tuple;
+
+// Coordinate type alias for better readability
+typedef t_tuple	t_cords;
 
 typedef struct s_Ambient_light
 {
@@ -110,5 +115,11 @@ typedef struct s_data
 	t_light			*light;
 	t_object		*object;
 }   				t_data;
+
+// Function declarations
+bool	complete_parsing(char *file, t_data *data);
+bool	extract_data(char *file, t_data *data);
+bool	check_extension(char *file);
+void	errors_map(int code);
 
 #endif

@@ -82,7 +82,7 @@ char	*ft_strjoin(char const *s1, char const *s2)
 	return (copy(new, (char *)s1, (char *)s2));
 }
 
-int	ft_strchr(const char *s, int c)
+int	gnl_strchr(const char *s, int c)
 {
 	int	i;
 

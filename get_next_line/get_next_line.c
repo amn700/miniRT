@@ -32,7 +32,7 @@ char	*ft_read_and_append(int fd, char *st_buffer, char *buffer)
 		if (temp == NULL)
 			return (NULL);
 		st_buffer = temp;
-		if (ft_strchr(st_buffer, '\n') != -1)
+		if (gnl_strchr(st_buffer, '\n') != -1)
 			break ;
 	}
 	return (st_buffer);
