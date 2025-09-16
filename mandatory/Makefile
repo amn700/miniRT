@@ -3,10 +3,10 @@
 #                                                         :::      ::::::::    #
 #    Makefile                                           :+:      :+:    :+:    #
 #                                                     +:+ +:+         +:+      #
-#    By: amn700 <amn700@student.42.fr>              +#+  +:+       +#+         #
+#    By: mohchaib <mohchaib@student.42.fr>          +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2024/01/01 00:00:00 by amn700            #+#    #+#              #
-#    Updated: 2024/01/01 00:00:00 by amn700           ###   ########.fr        #
+#    Updated: 2025/09/16 19:50:21 by mohchaib         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -15,7 +15,7 @@ NAME = miniRT
 
 # Compiler and flags
 CC = cc
-CFLAGS = -Wall -Wextra -Werror -g
+CFLAGS = -Wall -Wextra -Werror -g 
 MATH_FLAGS = -lm
 
 # Directories
@@ -53,7 +53,7 @@ LIBFT = $(LIBFT_DIR)/libft.a
 MLX42_LIB = $(MLX42_DIR)/build/libmlx42.a
 
 # MLX42 system dependencies (will be available when OpenGL is installed)
-MLX42_FLAGS = -lglfw -lGL -lX11 -lXext -lXrandr -lXi -lXcursor -lXinerama -ldl -lpthread
+MLX42_FLAGS = -lglfw -lGL -lX11 -lXext -lXrandr -lXi -lXcursor -lXinerama -ldl -lpthread -framework Cocoa -framework OpenGL -framework IOKit
 
 # Colors for output
 GREEN = \033[0;32m
@@ -115,11 +115,8 @@ clean:
 # Full clean
 fclean: clean
 	@echo "$(RED)Full clean...$(NC)"
-	@rm -f $(NAME)
+	@rm -rf $(NAME)
 	@$(MAKE) -C $(LIBFT_DIR) fclean
-	@if [ -d "$(MLX42_DIR)/build" ]; then \
-		rm -rf $(MLX42_DIR)/build; \
-	fi
 
 # Rebuild everything
 re: fclean all
