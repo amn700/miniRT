@@ -37,20 +37,25 @@ void	errors_map(int code)
 	if (code == 1)
 		printf("Error:\nwrong file extension. needed (*.rt)\n");
 	if (code == 2)
-		printf("");
+		printf("Error:\nfile not found or could not be opened\n");
 }
 
 bool	check_extension(char *file)
 {
 	int	i;
+	int	last_dot;
 
 	i = 0;
-	while (file[i] && file[i] != '.')
+	last_dot = -1;
+	while (file[i])
+	{
+		if (file[i] == '.')
+			last_dot = i;
 		i++;
-	if (!file[i])
+	}
+	if (last_dot == -1)
 		return (false);
-	i++;
-	if (ft_strcmp(&file[i], "rt") == 0)
+	if (ft_strncmp(&file[last_dot + 1], "rt", 2) == 0 && file[last_dot + 3] == '\0')
 		return (true);
 	return (false);
 }
@@ -61,5 +66,5 @@ bool	complete_parsing(char *file, t_data *data)
 		return (errors_map(1), false);
 	if (!extract_data(file, data))
 		return (false);
-	
+	return (true);
 }

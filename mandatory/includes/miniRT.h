@@ -24,6 +24,6 @@
 # include "get_next_line.h"
 # include "libft.h"
 # include "execution.h"
-# include "MLX42.h"
+# include "MLX42/MLX42.h"
 
 #endif
