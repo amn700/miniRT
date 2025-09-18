@@ -6,7 +6,7 @@
 /*   By: mohchaib <mohchaib@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/15 00:53:04 by mohchaib          #+#    #+#             */
-/*   Updated: 2025/09/15 02:37:21 by mohchaib         ###   ########.fr       */
+/*   Updated: 2025/09/17 03:00:38 by mohchaib         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,7 +26,7 @@ bool	extract_ambient_light(char *line, t_data *data)
 	// A floating-point value between 0.0 and 1.0.
 	data->ambl.l_ratio = 0;
 	// Each component must be in the range 0–255
-	data->ambl.color = (t_rgb){0,0,0};
+	data->ambl.color = (t_tuple){0,0,0,2};
 	return (true);
 }
 
@@ -53,7 +53,7 @@ bool	extract_light(char *line, t_data *data)
 	// A floating-point value between 0.0 and 1.0
 	data->light->b_ratio = 0;
 	// Each component must be in the range 0–255
-	data->light->color = (t_rgb){0,0,0};
+	data->light->color = (t_tuple){0,0,0,2};
 	return (true);
 }
 

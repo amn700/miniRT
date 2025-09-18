@@ -6,7 +6,7 @@
 #    By: mohchaib <mohchaib@student.42.fr>          +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2024/01/01 00:00:00 by amn700            #+#    #+#              #
-#    Updated: 2025/09/16 19:50:21 by mohchaib         ###   ########.fr        #
+#    Updated: 2025/09/16 20:34:31 by mohchaib         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -17,6 +17,7 @@ NAME = miniRT
 CC = cc
 CFLAGS = -Wall -Wextra -Werror -g 
 MATH_FLAGS = -lm
+MLX_FLAGS = -framework Cocoa -framework OpenGL -framework IOKit
 
 # Directories
 SRC_DIR = src
@@ -38,7 +39,8 @@ SRCS = $(SRC_DIR)/main.c \
        $(SRC_DIR)/parsing/extraction.c \
        $(SRC_DIR)/execution/execution.c \
        $(SRC_DIR)/execution/tuple_operations.c \
-       $(SRC_DIR)/execution/vector_operations.c
+       $(SRC_DIR)/execution/vector_operations.c \
+       $(SRC_DIR)/execution/dda.c 
 
 # Get Next Line sources
 GNL_SRCS = $(GNL_DIR)/get_next_line.c \
@@ -50,10 +52,8 @@ GNL_OBJS = $(GNL_SRCS:$(GNL_DIR)/%.c=$(OBJ_DIR)/%.o)
 
 # Library files
 LIBFT = $(LIBFT_DIR)/libft.a
-MLX42_LIB = $(MLX42_DIR)/build/libmlx42.a
-
-# MLX42 system dependencies (will be available when OpenGL is installed)
-MLX42_FLAGS = -lglfw -lGL -lX11 -lXext -lXrandr -lXi -lXcursor -lXinerama -ldl -lpthread -framework Cocoa -framework OpenGL -framework IOKit
+MLX42 = $(MLX42_DIR)/build/libmlx42.a
+LIBGLFW3 = $(MLX42_DIR)/libglfw3.a
 
 # Colors for output
 GREEN = \033[0;32m
@@ -64,7 +64,7 @@ NC = \033[0m # No Color
 .PHONY: all clean fclean re help
 
 # Default target
-all: $(NAME)
+all: $(LIBFT) $(NAME)
 
 # Create object directory structure
 $(OBJ_DIR):
@@ -77,14 +77,6 @@ $(LIBFT):
 	@echo "$(YELLOW)Building libft...$(NC)"
 	@$(MAKE) -C $(LIBFT_DIR)
 
-# Build MLX42 (will fail if OpenGL dependencies are missing)
-$(MLX42_LIB):
-	@echo "$(YELLOW)Building MLX42...$(NC)"
-	@if [ ! -d "$(MLX42_DIR)/build" ]; then \
-		cd $(MLX42_DIR) && cmake -B build -DCMAKE_BUILD_TYPE=Release; \
-	fi
-	@cd $(MLX42_DIR) && cmake --build build || echo "$(RED)Warning: MLX42 build failed. Install OpenGL dependencies.$(NC)"
-
 # Object files compilation
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c | $(OBJ_DIR)
 	@echo "$(GREEN)Compiling $<$(NC)"
@@ -95,15 +87,9 @@ $(OBJ_DIR)/%.o: $(GNL_DIR)/%.c | $(OBJ_DIR)
 	@$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
 # Main executable
-$(NAME): $(LIBFT) $(OBJS) $(GNL_OBJS)
+$(NAME): $(OBJS) $(GNL_OBJS) $(LIBFT)
 	@echo "$(YELLOW)Linking $(NAME)...$(NC)"
-	@if [ -f "$(MLX42_LIB)" ]; then \
-		echo "$(GREEN)Linking with MLX42$(NC)"; \
-		$(CC) $(OBJS) $(GNL_OBJS) $(LIBFT) $(MLX42_LIB) $(MLX42_FLAGS) $(MATH_FLAGS) -o $(NAME); \
-	else \
-		echo "$(YELLOW)Building without MLX42 (missing OpenGL dependencies)$(NC)"; \
-		$(CC) $(OBJS) $(GNL_OBJS) $(LIBFT) $(MATH_FLAGS) -o $(NAME); \
-	fi
+	@$(CC) $(CFLAGS) $(MLX_FLAGS) -o $(NAME) $(OBJS) $(GNL_OBJS) $(LIBFT) $(MLX42) $(LIBGLFW3) $(MATH_FLAGS)
 	@echo "$(GREEN)$(NAME) compiled successfully!$(NC)"
 
 # Clean object files
@@ -120,11 +106,6 @@ fclean: clean
 
 # Rebuild everything
 re: fclean all
-
-# Install system dependencies (requires sudo)
-install-deps:
-	@echo "$(YELLOW)Installing system dependencies...$(NC)"
-	@echo "Run: sudo apt update && sudo apt install -y libglfw3-dev libgl1-mesa-dev libglu1-mesa-dev"
 
 # Help target
 help:
