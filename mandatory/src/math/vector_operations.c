@@ -3,14 +3,14 @@
 /*                                                        :::      ::::::::   */
 /*   vector_operations.c                                :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mohchaib <mohchaib@student.42.fr>          +#+  +:+       +#+        */
+/*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/15 18:16:40 by mohchaib          #+#    #+#             */
-/*   Updated: 2025/09/17 02:29:45 by mohchaib         ###   ########.fr       */
+/*   Updated: 2025/10/04 17:31:25 by amn              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "miniRT.h"
+#include "../../includes/miniRT.h"
 
 /* Pythagoras’ theorem
 	∣v∣=sqrt(x.2+y.2+z.2)
@@ -27,7 +27,7 @@ t_tuple	normalizing_vector(t_tuple v)
 {
 	float mag = vector_magnitude(v);
 	if (mag == 0.0f)
-        return write(2, "mag == 0", 9),(t_tuple){0,0,0,0};
+        return (t_tuple){0,0,0,0};
 	return (t_tuple){(v.x / mag), (v.y / mag), (v.z / mag), v.w};
 }
 /* Dot Product is a way of combining two vectors to get a single number

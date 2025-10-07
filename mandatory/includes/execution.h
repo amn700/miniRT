@@ -5,8 +5,69 @@
 # define EPSILON 1e-6f
 #endif
 
+typedef struct s_screen
+{
+    double x;
+    double y;
+}   t_screen;
 
 
 // void	draw_line(t_screen one, t_screen two, mlx_image_t *img, int color);
-int		convert_color(t_tuple c);
+
+//i want all the prototypes of the function in the files in src
+bool	f_equal(float a, float b);
+bool	tuple_comparison(t_tuple a, t_tuple b);
+t_tuple add_tuple(t_tuple a, t_tuple b);
+t_tuple substract_tuple(t_tuple a, t_tuple b);
+t_tuple negate_tuple(t_tuple a);
+t_tuple tuple_scalar_mult(t_tuple a, float scalar);
+t_tuple tuple_scalar_divide(t_tuple a, float scalar);
+t_tuple normalizing_vector(t_tuple a);
+float	vecs_dot_product(t_tuple va, t_tuple vb);
+t_tuple	vecs_cross_product(t_tuple va, t_tuple vb);
+t_tuple Hadamard_product(t_tuple a, t_tuple b);
+float	vector_magnitude(t_tuple v);
+t_tuple reflect(t_tuple in, t_tuple normal);
+t_tuple lighting(t_material material, t_light light, t_tuple position, t_tuple eyev, t_tuple normalv);
+t_light point_light(t_tuple position, t_tuple intensity);
+t_matrix identity(void);
+t_matrix translation(float x, float y, float z);
+t_matrix scaling(float x, float y, float z);
+t_matrix rotation_x(float theta);
+t_matrix rotation_y(float theta);
+t_matrix rotation_z(float theta);
+t_matrix shearing(t_propo propotion);
+double	to_radians(int degrees);
+t_matrix	multiply_matrix(t_matrix a, t_matrix b);
+t_tuple		multiply_matrix_by_tuple(t_matrix m, t_tuple t);
+t_matrix	transposing_matrix(t_matrix m);
+float		determinant(t_matrix m);
+t_matrix	submatrix(t_matrix m, int row, int col);
+t_matrix	minor(t_matrix m, int row, int col);
+float		cofactor(t_matrix m, int row, int col);
+bool		is_invertible(t_matrix m);
+t_matrix	inverse_matrix(t_matrix m);
+t_ray       transform_ray(t_ray ray, t_matrix m);
+t_matrix	chain_transformations(t_matrix *matrices, int count);
+t_sphere	sp_transform(t_matrix m, t_sphere sp);
+t_tuple normal_at(t_sphere sp, t_tuple p);
+t_material material(void);
+t_sphere	sphere(void);
+float	hit(t_inters *list);
+bool        intersect(t_sphere *sp, t_ray ray, t_inters **intersections);
+bool	mlx_image_to_ppm(mlx_image_t *img, char *string, unsigned int range);
+int convert_color(t_tuple c);
+t_tuple point(int pixel_x, int pixel_y, int canvas_width);
+
+void sort_intersections(t_inters **lst);
+t_inters *intersect_sphere(t_sphere sp, t_ray ray);
+t_tuple	position(t_ray ray, float distance);
+t_inters *intersection(float t, t_shapes shape);
+t_inters *intersections_new(void);
+void intersections_add(t_inters **list, t_inters *intersection);
+int intersections_count(t_inters *list);
+t_inters *intersections_get(t_inters *list, int index);
+void intersection_free(t_inters *intersection);
+void intersections_free(t_inters *list);
+
 #endif

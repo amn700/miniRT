@@ -1,298 +1,300 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   main.c                                             :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: mohchaib <mohchaib@student.42.fr>          +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/01/01 00:00:00 by amn700            #+#    #+#             */
-/*   Updated: 2025/09/17 11:48:11 by mohchaib         ###   ########.fr       */
-/*                                                                            */
-/* ************************************************************************** */
+#include "../includes/miniRT.h"
 
-#include "miniRT.h"
-#define HEIGHT 550
-#define WIDTH  900
+typedef struct s_world
+{
+	t_object    *objects;
+	t_light     *lights;
+}   t_world;
 
-typedef struct s_tuple
-{
-	float	x;
-	float	y;
-	float	z;
-	float	w;
-}			t_tuple;
-bool	f_equal(float a, float b)
-{
-	return (fabs(a - b) < EPSILON);
+t_world new_world(void)
+{ 
+	t_world world;
+
+	world.objects = NULL;
+	world.lights = NULL;
+	return world;
 }
 
-bool	tuple_comparison(t_tuple a, t_tuple b)
+void	ft_add_object(t_object **lst, t_object *new)
 {
-	return (f_equal(a.x, b.x) && f_equal(a.y, b.y) && f_equal(a.z, b.z) && a.w == b.w);
+	t_object	*ptr;
+
+	if (!new || !lst)
+		return ;
+	if (!*lst)
+	{
+		*lst = new;
+		return ;
+	}
+	ptr = *lst;
+	while (ptr->next)
+		ptr = ptr->next;
+	ptr->next = new;
 }
 
-t_tuple add_tuple(t_tuple a, t_tuple b)
+void	ft_add_light(t_light **lst, t_light *new)
 {
-	return (t_tuple){a.x + b.x, a.y + b.y, a.z + b.z, a.w + b.w};
+	t_light	*ptr;
+
+	if (!new || !lst)
+		return ;
+	if (!*lst)
+	{
+		*lst = new;
+		return ;
+	}
+	ptr = *lst;
+	while (ptr->next)
+		ptr = ptr->next;
+	ptr->next = new;
 }
 
-t_tuple substract_tuple(t_tuple a, t_tuple b)
+t_light *new_light(t_tuple point, t_tuple color)
 {
-	return (t_tuple){a.x - b.x, a.y - b.y, a.z - b.z, a.w - b.w};
+	t_light *light = malloc (sizeof(t_light));
+	if (!light)
+		return NULL;
+	light->origin = point;
+	light->color = color;
+	light->next = NULL;
+	return light;
 }
 
-t_tuple negate_tuple(t_tuple a)
+t_object *new_object(t_obj_type type, t_shapes shape)
 {
-	return (t_tuple){-a.x, -a.y, -a.z, a.w};
+	t_object *obj = malloc (sizeof(t_object));
+	if (!obj)
+		return NULL;
+	obj->type = type;
+	obj->shape = shape;
+	obj->next = NULL;
+	return obj;
 }
 
-t_tuple tuple_scalar_mult(t_tuple a, float scalar)
+int main(void)
 {
-	return(t_tuple){(a.x * scalar), (a.y * scalar), (a.z * scalar), a.w};
+	printf("Starting ray tracer...\n");
+	mlx_t *ptr = mlx_init(800, 800, "red sphere", false);
+	if (!ptr)
+	{
+		printf("Failed to initialize MLX\n");
+		return -1;
+	}
+	
+	mlx_image_t *img = mlx_new_image(ptr, 800, 800);
+	if (!img)
+	{
+		printf("Failed to create image\n");
+		return -1;
+	}
+	
+	printf("MLX initialized successfully\n");
+
+	// Create two spheres
+	t_sphere red_sphere = sphere();
+	red_sphere.material.color = (t_tuple){1, 0, 0, 0};  // Red sphere
+	red_sphere.material.diffuse = 0.7;
+	red_sphere.material.specular = 0.2;
+	red_sphere.trans = translation(-2, 2, 0);  // Upper left position
+	
+	t_sphere blue_sphere = sphere();
+	blue_sphere.material.color = (t_tuple){0, 0, 1, 0};  // Blue sphere
+	blue_sphere.material.diffuse = 0.7;
+	blue_sphere.material.specular = 0.2;
+	blue_sphere.trans = translation(2, -2, 0);  // Lower right position
+
+	t_light light = point_light((t_tuple){-10, 10, -10, 1}, (t_tuple){1, 1, 1, 0});
+	
+	// Camera setup - corrected coordinates
+	t_tuple camera_pos = (t_tuple){0, 0, -4, 1};
+	float wall_z = 0.0;  // Wall at z=0, camera at z=-5
+	float wall_size = 7.0;
+	float pixel_size = wall_size / 800.0;
+	float half = wall_size / 2.0;
+
+	for (int y = 0; y < 800; y++)
+	{
+		for (int x = 0; x < 800; x++)  
+		{
+			// Convert screen coordinates to world coordinates
+			float world_x = -half + pixel_size * x;
+			float world_y = half - pixel_size * y;
+			
+			// Point on the wall in front of the camera
+			t_tuple target = (t_tuple){world_x, world_y, wall_z, 1};
+			
+			// Ray from camera to the target point
+			t_tuple direction = normalizing_vector(substract_tuple(target, camera_pos));
+			t_ray ray = {camera_pos, direction};
+			
+			t_inters *intersections = NULL;
+			t_tuple final_color = (t_tuple){0, 0, 0, 0};  // Black background
+			float closest_t = INFINITY;
+			bool hit_something = false;
+			
+			// Test intersection with red sphere (transformed)
+			t_ray red_ray = transform_ray(ray, inverse_matrix(red_sphere.trans));
+			if (intersect(&red_sphere, red_ray, &intersections) && intersections)
+			{
+				float t = hit(intersections);
+				if (t > 0 && t < closest_t)  // Valid hit and closer
+				{
+					closest_t = t;
+					t_tuple point = position(ray, t);
+					final_color = lighting(red_sphere.material, light, point, 
+										  negate_tuple(ray.direction), normal_at(red_sphere, point));
+					hit_something = true;
+				}
+			}
+			
+			// Test intersection with blue sphere (transformed)
+			t_ray blue_ray = transform_ray(ray, inverse_matrix(blue_sphere.trans));
+			if (intersect(&blue_sphere, blue_ray, &intersections) && intersections)
+			{
+				float t = hit(intersections);
+				if (t > 0 && t < closest_t)  // Valid hit and closer
+				{
+					closest_t = t;
+					t_tuple point = position(ray, t);
+					final_color = lighting(blue_sphere.material, light, point, 
+										  negate_tuple(ray.direction), normal_at(blue_sphere, point));
+					hit_something = true;
+				}
+			}
+			
+			if (hit_something)
+			{
+				uint32_t c = convert_color(final_color);
+				mlx_put_pixel(img, x, y, c);
+			}
+			
+			// Clean up intersections for this pixel
+			t_inters *current = intersections;
+			while (current)
+			{
+				t_inters *temp = current;
+				current = current->next;
+				if (temp->object)
+					free(temp->object);
+				free(temp);
+			}
+		}
+	}
+	
+	printf("Rendering complete, displaying image...\n");
+	mlx_image_to_window(ptr, img, 0, 0);
+	mlx_loop(ptr);    
+	return 0;
 }
 
-t_tuple tuple_scalar_divide(t_tuple a, float scalar)
+
+t_inters *intersect_world(t_world world, t_ray ray)
 {
-	if (f_equal(scalar, 0.0f))
-		return(t_tuple){0, 0, 0, a.w};
-	return(t_tuple){(a.x / scalar), (a.y / scalar), (a.z / scalar), a.w};
+	t_object *obj = world.objects;
+	t_inters *all_intersections = NULL;
+
+	while (obj)
+	{
+		if (obj->type == OBJ_SPHERE)
+		{
+			t_ray transformed_ray = transform_ray(ray, inverse_matrix(obj->shape.sp.trans));
+			intersect(&obj->shape.sp, transformed_ray, &all_intersections);
+		}
+		obj = obj->next;
+	}
+	return all_intersections;
+}
+typedef struct s_computations
+{
+	float		t;
+	t_object	*obj;
+	t_tuple		point;
+	t_tuple		eyev;
+	t_tuple		normalv;
+	bool		inside;
+}			t_comps;
+
+t_comps	*new_comps(void)
+{
+	t_comps *comp;
+	comp = malloc (sizeof (t_comps));
+	if (!comp)
+		return NULL;
+	comp->eyev = (t_tuple){0,0,0,0};
+	comp->normalv = (t_tuple){0,0,0,0};
+	comp->point = (t_tuple){0,0,0,1};
+	comp->t = 0.0;
+	comp->obj = NULL;
+	comp->inside = false;
+	return comp;
 }
 
-
-bool	tuple_comparison(t_tuple a, t_tuple b)
+t_comps	*prepare_computations(t_inters *intersection, t_ray ray)
 {
-	return (f_equal(a.x, b.x) && f_equal(a.y, b.y) && f_equal(a.z, b.z) && a.w == b.w);
+	t_comps *new = new_comps();
+	if (!new)
+		return NULL;
+	new->t = intersection->t;
+	new->obj = intersection->object;
+	new->point = position(ray, new->t);
+	new->eyev = negate_tuple(ray.direction);  // Eye vector points TO the eye
+	
+	// Get the sphere from the object
+	t_sphere shape = new->obj->shape.sp;
+	new->normalv = normal_at(shape, new->point);
+	
+	// Check if we're inside the object and flip normal if needed
+	if (vecs_dot_product(new->normalv, new->eyev) < 0)
+	{
+		new->normalv = negate_tuple(new->normalv);  // Flip normal if inside
+		new->inside = true;
+	}
+	
+	return new;
 }
 
-
-
-t_tuple substract_tuple(t_tuple a, t_tuple b)
-{
-	return (t_tuple){a.x - b.x, a.y - b.y, a.z - b.z, a.w - b.w};
-}
-
-t_tuple negate_tuple(t_tuple a)
-{
-	return (t_tuple){-a.x, -a.y, -a.z, a.w};
-}
-
-
-
-t_tuple tuple_scalar_divide(t_tuple a, float scalar)
-{
-	if (f_equal(scalar, 0.0f))
-		return(t_tuple){0, 0, 0, a.w};
-	return(t_tuple){(a.x / scalar), (a.y / scalar), (a.z / scalar), a.w};
-}
-
-
-//normilization
-
-
-/* Dot Product is a way of combining two vectors to get a single number
-that represent as far as i know the angle between them ??
-	a⋅b= ax ​bx ​+ ay ​by ​+ az​ bz​
-*/
-float	vecs_dot_product(t_tuple va, t_tuple vb)
-{
-	return ((va.x * vb.x) + (va.y * vb.y) + (va.z * vb.z));
-}
-/*cross_ product 
-	a×b=(ay​bz​−az​by​,az​bx​−ax​bz​,ax​by​−ay​bx​)
-*/
-t_tuple	vecs_cross_product(t_tuple va, t_tuple vb)
-{
-	return (t_tuple) {(va.y * vb.z) - (va.z * vb.y) , (va.z * vb.x) - (va.x * vb.z), (va.x * vb.y) - (va.y * vb.x), 0};
-}
-/* Geometric interpretation
-	a⋅b=∣a∣∣b∣cosθ
-*/
-
-/*
-    •A projectile has a position (a point) and a velocity (a vector).
-    •An environment has gravity (a vector) and wind (a vector).
-*/
-
-# define EPSILON 1e-6f
-
-
-bool	f_equal(float a, float b)
-{
-	return (fabs(a - b) < EPSILON);
-}
-
-float	vector_magnitude(t_tuple v)
-{
-	return (sqrtf((v.x * v.x) + (v.y * v.y) + (v.z *v.z)));
-}
-
-typedef struct
-{
-    t_tuple point;
-    t_tuple velocity;
-}           projectile;
-
-typedef struct
-{
-    t_tuple gravity;
-    t_tuple wind;
-}           environemt;
-
-
-t_tuple add_tuple(t_tuple a, t_tuple b)
-{
-	return (t_tuple){a.x + b.x, a.y + b.y, a.z + b.z, a.w + b.w};
-}
-
-projectile  tick(environemt env, projectile proj)
-{
-    t_tuple new_pos;
-    t_tuple new_vec;
-
-    new_pos = add_tuple(proj.point, proj.velocity);
-    new_vec = add_tuple(add_tuple(env.wind, env.gravity), proj.velocity);
-    return (projectile){new_pos, new_vec};
-}
-
-
-t_tuple	normalizing_vector(t_tuple v)
-{
-	float mag = vector_magnitude(v);
-	if (mag == 0.0f)
-        return write(2, "mag == 0", 9),(t_tuple){0,0,0,0};
-	return (t_tuple){(v.x / mag), (v.y / mag), (v.z / mag), v.w};
-}
-
-t_tuple tuple_scalar_mult(t_tuple a, float scalar)
-{
-	return(t_tuple){(a.x * scalar), (a.y * scalar), (a.z * scalar), a.w};
-}
-
-// int	main(int argc, char **argv)
+// int main(void)
 // {
-// 	t_data data;
-// 	printf("miniRT - 42 Project\n");
-// 	if (argc < 2)
+// 	// Test both normal_at directly and through intersection
+// 	t_sphere sp1 = sphere();
+// 	printf("Created sphere with center: (%.1f, %.1f, %.1f, %.1f)\n", 
+// 		   sp1.center.x, sp1.center.y, sp1.center.z, sp1.center.w);
+	
+// 	// Test 1: Normal calculation directly
+// 	printf("\n=== Test 1: Direct normal calculation ===\n");
+// 	t_tuple test_point = (t_tuple){0, 0, -1, 1};
+// 	printf("Testing normal at point: (%.1f, %.1f, %.1f, %.1f)\n", 
+// 		   test_point.x, test_point.y, test_point.z, test_point.w);
+	
+// 	t_tuple normal = normal_at(sp1, test_point);
+// 	printf("Result normal: (%.1f, %.1f, %.1f, %.1f)\n", 
+// 		   normal.x, normal.y, normal.z, normal.w);
+// 	printf("Expected normal: (0, 0, -1, 0)\n");
+	
+// 	// Test 2: Normal calculation through intersection
+// 	printf("\n=== Test 2: Normal through intersection ===\n");
+// 	t_ray ray = {(t_tuple){0, 0, -5, 1}, (t_tuple){0, 0, 1, 0}};
+// 	t_inters *inters = NULL;
+	
+// 	if (intersect(&sp1, ray, &inters) && inters != NULL)
 // 	{
-// 		printf("Usage: %s <scene_file.rt>\n", argv[0]);
-// 		return (1);
-// 	}
-// 	// if (!complete_parsing(argv[1], &data))
-// 	// 	return 1;
-// 	data.ptr = mlx_init(WIDTH, HEIGHT, "miniRT", false);
-// 	data.img = mlx_new_image(data.ptr, WIDTH, HEIGHT);
-	
-// 	t_tuple color = {1.0, 1.0, 0.0, 1.0};
-// 	int i = 0; 
-//     while (i < WIDTH)
-//     {
-// 		int j = 0; 
-// 		while (j < HEIGHT)
+// 		printf("Found intersection at t=%.2f\n", inters->t);
+		
+// 		t_comps *comps = prepare_computations(inters, ray);
+// 		if (comps)
 // 		{
-// 			mlx_put_pixel(data.img,  i, j , convert_color(color));
-// 			j++;
+// 			printf("comps.point   {%.1f, %.1f, %.1f, %.1f}\n", comps->point.x, comps->point.y, comps->point.z, comps->point.w);
+// 			printf("comps.normalv {%.1f, %.1f, %.1f, %.1f}\n", comps->normalv.x, comps->normalv.y, comps->normalv.z, comps->normalv.w);
+// 			printf("comps.inside ? %s\n", comps->inside ? "true" : "false");
+// 			free(comps);
 // 		}
-// 		i++;
-//     }
+// 	}
+// 	else
+// 	{
+// 		printf("No intersections found\n");
+// 	}
 	
-// 	mlx_image_to_window(data.ptr, data.img, 0 , 0);
-// 	// draw_line((t_screen){0,0}, (t_screen){800, 400}, data.img);
-// 	// draw_line((t_screen){0,400}, (t_screen){800, 0}, data.img);
-// 	// draw_line((t_screen){0,200}, (t_screen){800, 200}, data.img);
-// 	// draw_line((t_screen){400,0}, (t_screen){400, 400}, data.img);
-// 	printf("Scene file: %s\n", argv[1]);
-// 	mlx_loop(data.ptr);
-// 	return (0);
+// 	return 0;
 // }
 
-
-bool	mlx_image_to_ppm(mlx_image_t *img, char *string, unsigned int range)
-{
-	FILE *output = fopen (string ,"w");
-	if (!output)
-		return false;
-	fprintf(output, "P3\n");
-	fprintf(output, "%i %i\n", img->width, img->height);
-	fprintf(output, "%u\n", range);
-	int line_len = 0;
-	for (int i = 0; i < WIDTH * HEIGHT * 4; i += 4)
-	{
-		uint8_t r = img->pixels[i + 0];
-		uint8_t g = img->pixels[i + 1];
-		uint8_t b = img->pixels[i + 2];
-
-		line_len += fprintf(output, "%3u %3u %3u ", r, g, b);
-		if ((i / 4 + 1) % img->width == 0)
-			fprintf(output, "\n");
-	}
-		fprintf(output, "\n");
-	fclose (output);
-	return true;
-}
-
-typedef struct
-{
-    t_tuple point;
-    t_tuple velocity;
-}           projectile;
-
-typedef struct
-{
-    t_tuple gravity;
-    t_tuple wind;
-}           environemt;
-
-projectile  tick(environemt env, projectile proj)
-{
-    t_tuple new_pos;
-    t_tuple new_vec;
-
-    new_pos = add_tuple(proj.point, proj.velocity);
-    new_vec = add_tuple(add_tuple(env.wind, env.gravity), proj.velocity);
-    return (projectile){new_pos, new_vec};
-}
-
-
-int main ()
-{
-	t_data data;
-	data.ptr = mlx_init(WIDTH, HEIGHT, "miniRT", false);
-	data.img = mlx_new_image(data.ptr, WIDTH, HEIGHT);
-	t_tuple velocity = (t_tuple){1, 1.8, 0, 0};
-    projectile original_proj = {(t_tuple){0, 1, 0, 1}, tuple_scalar_mult(normalizing_vector(velocity), 11.25)};
-    environemt original_env = {(t_tuple){0, -0.1, 0, 0}, (t_tuple){-0.01, 0, 0, 0}};
-	projectile new_proj = original_proj;
-	t_tuple color = {1.0, 0.0, 0.0, 1.0};
-	int c = convert_color(color);
-	while (new_proj.point.y > 0 && new_proj.point.x >= 0 && new_proj.point.x < WIDTH)
-	{
-		projectile dol_prj = new_proj;
-		int screen_x_o = (int)dol_prj.point.x;
-		int screen_y_o = HEIGHT - 1 - (int)dol_prj.point.y;
-		
-		new_proj = tick(original_env, new_proj);
-		int screen_x = (int)new_proj.point.x;
-		int screen_y = HEIGHT - 1 - (int)new_proj.point.y;
-
-		if ((screen_x_o >= 0 && screen_x_o < WIDTH && screen_y_o >= 0 && screen_y_o < HEIGHT) &&
-			(screen_x  >= 0 && screen_x  < WIDTH && screen_y  >= 0 && screen_y  < HEIGHT))
-					draw_line((t_screen){screen_x_o , screen_y_o},(t_screen){screen_x,screen_y}, data.img, c);
-		printf("x:%f\ty:%f\tz:%f\n", new_proj.point.x, new_proj.point.y, new_proj.point.z);
-	}
-
-	// int i = 0;
-    // while (i < WIDTH)
-    // {
-	// 	int j = 0; 
-	// 	while (j < HEIGHT)
-	// 	{
-	// 		mlx_put_pixel(data.img,  i, j , convert_color(color));
-	// 		j++;
-	// 	}
-	// 	i++;
-    // }
-	mlx_image_to_ppm(data.img, "test.PPM", 255);
-	mlx_image_to_window(data.ptr, data.img, 0 , 0);
-	mlx_loop(data.ptr);
-}
 

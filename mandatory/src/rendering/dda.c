@@ -3,24 +3,14 @@
 /*                                                        :::      ::::::::   */
 /*   dda.c                                              :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mohchaib <mohchaib@student.42.fr>          +#+  +:+       +#+        */
+/*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/16 20:25:06 by mohchaib          #+#    #+#             */
-/*   Updated: 2025/09/17 03:43:37 by mohchaib         ###   ########.fr       */
+/*   Updated: 2025/09/30 12:50:06 by amn              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "miniRT.h"
-
-int convert_color(t_tuple c)
-{
-    uint8_t r = (uint8_t)(c.x * 255);
-    uint8_t g = (uint8_t)(c.y * 255);
-    uint8_t b = (uint8_t)(c.z * 255);
-    uint8_t a = (uint8_t)(c.w * 255);
-
-    return ((uint32_t)r << 24) | ((uint32_t)g << 16) | ((uint32_t)b << 8) | a;
-}
 
 float	ft_step(t_screen *d)
 {

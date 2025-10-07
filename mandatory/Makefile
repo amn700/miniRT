@@ -3,10 +3,10 @@
 #                                                         :::      ::::::::    #
 #    Makefile                                           :+:      :+:    :+:    #
 #                                                     +:+ +:+         +:+      #
-#    By: mohchaib <mohchaib@student.42.fr>          +#+  +:+       +#+         #
+#    By: amn <amn@student.42.fr>                    +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2024/01/01 00:00:00 by amn700            #+#    #+#              #
-#    Updated: 2025/09/16 20:34:31 by mohchaib         ###   ########.fr        #
+#    Updated: 2025/09/30 12:50:00 by amn              ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -14,10 +14,11 @@
 NAME = miniRT
 
 # Compiler and flags
-CC = cc
+CC = gcc
 CFLAGS = -Wall -Wextra -Werror -g 
 MATH_FLAGS = -lm
-MLX_FLAGS = -framework Cocoa -framework OpenGL -framework IOKit
+# Linux MLX42 flags
+MLX_FLAGS = -ldl -lglfw -pthread
 
 # Directories
 SRC_DIR = src
@@ -35,12 +36,20 @@ INCLUDES = -I$(INC_DIR) \
 
 # Source files
 SRCS = $(SRC_DIR)/main.c \
-       $(SRC_DIR)/parsing/parsing.c \
-       $(SRC_DIR)/parsing/extraction.c \
-       $(SRC_DIR)/execution/execution.c \
-       $(SRC_DIR)/execution/tuple_operations.c \
-       $(SRC_DIR)/execution/vector_operations.c \
-       $(SRC_DIR)/execution/dda.c 
+       $(SRC_DIR)/math/tuple_operations.c \
+       $(SRC_DIR)/math/vector_operations.c \
+       $(SRC_DIR)/math/matrix_operations.c \
+       $(SRC_DIR)/math/transformations.c \
+       $(SRC_DIR)/math/vector_reflection.c \
+       $(SRC_DIR)/geometry/rays.c \
+       $(SRC_DIR)/geometry/normals.c \
+       $(SRC_DIR)/lighting/light_and_shades.c \
+       $(SRC_DIR)/lighting/phong_lighting.c \
+       $(SRC_DIR)/rendering/execution.c \
+       $(SRC_DIR)/rendering/dda.c \
+       $(SRC_DIR)/rendering/color_conversion.c \
+       $(SRC_DIR)/rendering/coordinate_conversion.c \
+       $(SRC_DIR)/rendering/image_export.c \
 
 # Get Next Line sources
 GNL_SRCS = $(GNL_DIR)/get_next_line.c \
@@ -52,8 +61,7 @@ GNL_OBJS = $(GNL_SRCS:$(GNL_DIR)/%.c=$(OBJ_DIR)/%.o)
 
 # Library files
 LIBFT = $(LIBFT_DIR)/libft.a
-MLX42 = $(MLX42_DIR)/build/libmlx42.a
-LIBGLFW3 = $(MLX42_DIR)/libglfw3.a
+MLX42 = ../libmlx42.a
 
 # Colors for output
 GREEN = \033[0;32m
@@ -70,7 +78,10 @@ all: $(LIBFT) $(NAME)
 $(OBJ_DIR):
 	@mkdir -p $(OBJ_DIR)
 	@mkdir -p $(OBJ_DIR)/parsing
-	@mkdir -p $(OBJ_DIR)/execution
+	@mkdir -p $(OBJ_DIR)/math
+	@mkdir -p $(OBJ_DIR)/geometry
+	@mkdir -p $(OBJ_DIR)/lighting
+	@mkdir -p $(OBJ_DIR)/rendering
 
 # Build libft
 $(LIBFT):
@@ -89,7 +100,7 @@ $(OBJ_DIR)/%.o: $(GNL_DIR)/%.c | $(OBJ_DIR)
 # Main executable
 $(NAME): $(OBJS) $(GNL_OBJS) $(LIBFT)
 	@echo "$(YELLOW)Linking $(NAME)...$(NC)"
-	@$(CC) $(CFLAGS) $(MLX_FLAGS) -o $(NAME) $(OBJS) $(GNL_OBJS) $(LIBFT) $(MLX42) $(LIBGLFW3) $(MATH_FLAGS)
+	@$(CC) $(CFLAGS) -o $(NAME) $(OBJS) $(GNL_OBJS) $(LIBFT) $(MLX42) $(MLX_FLAGS) $(MATH_FLAGS)
 	@echo "$(GREEN)$(NAME) compiled successfully!$(NC)"
 
 # Clean object files

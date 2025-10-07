@@ -3,14 +3,14 @@
 /*                                                        :::      ::::::::   */
 /*   tuple_operations.c                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mohchaib <mohchaib@student.42.fr>          +#+  +:+       +#+        */
+/*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/15 18:15:53 by mohchaib          #+#    #+#             */
-/*   Updated: 2025/09/15 18:16:10 by mohchaib         ###   ########.fr       */
+/*   Updated: 2025/09/29 18:01:48 by amn              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "miniRT.h"
+#include "../../includes/miniRT.h"
 
 bool	f_equal(float a, float b)
 {
@@ -47,4 +47,9 @@ t_tuple tuple_scalar_divide(t_tuple a, float scalar)
 	if (f_equal(scalar, 0.0f))
 		return(t_tuple){0, 0, 0, a.w};
 	return(t_tuple){(a.x / scalar), (a.y / scalar), (a.z / scalar), a.w};
+}
+
+t_tuple mult_tuple(t_tuple a, t_tuple b)
+{
+    return (t_tuple){a.x * b.x, a.y * b.y, a.z * b.z, a.w * b.w};
 }

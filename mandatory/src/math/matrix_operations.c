@@ -1,23 +1,7 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   matrix_operations.c                                :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: mohchaib <mohchaib@student.42.fr>          +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/09/17 12:05:15 by mohchaib          #+#    #+#             */
-/*   Updated: 2025/09/18 01:20:21 by mohchaib         ###   ########.fr       */
-/*                                                                            */
-/* ************************************************************************** */
-
 #include "../../includes/miniRT.h"
 
-float compute_cofactor(t_matrix matrix, int row, int col);
+// Forward declaration
 float matrix_determinant(t_matrix matrix);
-bool	f_equal(float a, float b)
-{
-	return (fabs(a - b) < EPSILON);
-}
 
 bool    compare_matrix(t_matrix a, t_matrix b)
 {
@@ -165,6 +149,29 @@ float matrix_determinant(t_matrix matrix)
 	return deter;
 }
 
+bool	check_if_invertible(t_matrix matrix)
+{
+	return (matrix_determinant(matrix));	
+}
+
+t_matrix	inverse_matrix(t_matrix matrix)
+{
+	t_matrix inverted;
+	inverted.size = 4;
+	float orginal_deter = matrix_determinant(matrix);
+	int row = 0;
+	while (row < matrix.size)
+	{
+		int col = 0;
+		while (col < matrix.size)
+		{
+			inverted.mtrx[col][row] = compute_cofactor(matrix, row, col) / orginal_deter;
+			col++;
+		}
+		row++;
+	}
+	return inverted;
+}
 
 // float matrix_determinant_3x3(t_matrix matrix)
 // {
@@ -174,64 +181,102 @@ float matrix_determinant(t_matrix matrix)
 // 	return (first + second + third);
 // }
 
-/*
-functiondeterminant(M)
-det←0ifM.size = 2
-	det←M[0, 0]* M[1, 1]- M[0, 1]* M[1, 0]
-else
-	forcolumn←0 to M.size - 1
-		det←det + M[0, column]*cofactor(M, 0, column)
-	end for
-end if
-return det
-end function
-*/
+// int main ()
+// {
+	// t_tuple point = {-4, 6, 8, 0};
+	
+	// t_matrix transformation = scaling(2, 3, 4);
+	// t_tuple result = multiply_matrix_by_tuple(transformation, point);
+	// t_matrix inverse = inverse_matrix(transformation);
+	
+	// t_tuple result = multiply_matrix_by_tuple
+	// (transformation, vector);
+	
+	// printf("%.2f, %.2f, %.2f, %.2f\n", result.x, result.y, result.z, result.w);
+	
+	// test_modified_identity_matrix();
+	// t_matrix A;
+
+	// A.size = 4;
+	// A.mtrx[0][0] = 3;
+	// A.mtrx[0][1] = -9;
+	// A.mtrx[0][2] = 7;
+	// A.mtrx[0][3] = 3;
+	
+	// A.mtrx[1][0] = 3;
+	// A.mtrx[1][1] = -8;
+	// A.mtrx[1][2] = 2;
+	// A.mtrx[1][3] = -9;
+	
+	// A.mtrx[2][0] = -4;
+	// A.mtrx[2][1] =  4;
+	// A.mtrx[2][2] =  4;
+	// A.mtrx[2][3] =  1;
+	
+	// A.mtrx[3][0] = -6;
+	// A.mtrx[3][1] =  5;
+	// A.mtrx[3][2] = -1;
+	// A.mtrx[3][3] = 1;
 
 
-int main ()
-{
-	t_matrix m;
+	// t_matrix B;
 
-	m.size = 4;
+	// B.size = 4;
+	// B.mtrx[0][0] = 8;
+	// B.mtrx[0][1] = 2;
+	// B.mtrx[0][2] = 2;
+	// B.mtrx[0][3] = 2;
+	
+	// B.mtrx[1][0] = 3;
+	// B.mtrx[1][1] = -1;
+	// B.mtrx[1][2] = 7;
+	// B.mtrx[1][3] = 0;
+	
+	// B.mtrx[2][0] = 7;
+	// B.mtrx[2][1] =  0;
+	// B.mtrx[2][2] =  5;
+	// B.mtrx[2][3] =  4;
+	
+	// B.mtrx[3][0] = 6;
+	// B.mtrx[3][1] =  -2;
+	// B.mtrx[3][2] = 0;
+	// B.mtrx[3][3] = 5;
 
-	// m.mtrx[0][0] = 1;
-	// m.mtrx[0][1] = 5;
-	// m.mtrx[1][0] = -3;
-	// m.mtrx[1][1] = 2;
-	
-	// m.mtrx[0][0] = 1;
-	// m.mtrx[0][1] = 2;
-	// m.mtrx[0][2] = 6;
-	// m.mtrx[1][0] = -5;
-	// m.mtrx[1][1] = 8;
-	// m.mtrx[1][2] = -4;
-	// m.mtrx[2][0] = 2;
-	// m.mtrx[2][1] = 6;
-	// m.mtrx[2][2] = 4;
-	
-	m.mtrx[0][0] = -2;
-	m.mtrx[0][1] = -8;
-	m.mtrx[0][2] = 3;
-	m.mtrx[0][3] = 5;
-	
-	m.mtrx[1][0] = -3;
-	m.mtrx[1][1] = 1;
-	m.mtrx[1][2] = 7;
-	m.mtrx[1][3] = 3;
-	
-	m.mtrx[2][0] = 1;
-	m.mtrx[2][1] = 2;
-	m.mtrx[2][2] = -9;
-	m.mtrx[2][3] = 6;
-	
-	m.mtrx[3][0] = -6;
-	m.mtrx[3][1] = 7;
-	m.mtrx[3][2] = 7;
-	m.mtrx[3][3] = -9;
+	// t_matrix C = multiply_matrix(A, B);
+	// t_matrix inverse_B = inverse_matrix(B);
 
+	// t_matrix NEW_A = multiply_matrix(C, inverse_B);
+	// // if (check_if_invertible(m))
+	// // 	printf("matrix is invertible\n");
+	// // else
+	// // 	printf("matrix is not  invertible\n");
+	// // t_matrix inverted = inverse_matrix(m);
 
-	
-	printf("%.2f\n", matrix_determinant(m));
+	// int row = 0;
+	// while (row < A.size)
+	// {
+	// 	int col = 0;
+	// 	while (col < A.size)
+	// 	{
+	// 		printf("[%.5f]", A.mtrx[row][col]);
+	// 		col++;
+	// 	}
+	// 		printf("\n");
+	// 	row++;
+	// }
+	// row = 0;
+	// while (row < NEW_A.size)
+	// {
+	// 	int col = 0;
+	// 	while (col < NEW_A.size)
+	// 	{
+	// 		printf("[%.5f]", NEW_A.mtrx[row][col]);
+	// 		col++;
+	// 	}
+	// 		printf("\n");
+	// 	row++;
+	// }
+	// printf("%.2f\n", matrix_determinant(m));
 	
 	// printf("%.2f\n", compute_cofactor_3x3(m, 0, 0));
 	// printf("%.2f\n", compute_cofactor_3x3(m, 0, 1));
@@ -240,7 +285,7 @@ int main ()
 	// printf("%.2f\n", compute_cofactor_3x3(m, 1, 0) * m.mtrx[1][0]);
 	// printf("%.2f\n", compute_cofactor_3x3(m, 1, 1) * m.mtrx[1][1]);
 	// printf("%.2f\n", compute_cofactor_3x3(m, 1, 2)* m.mtrx[1][2]);
-}
+// }
 // 	// for (int i = 0; i < new.size; i++)
 // 	// {
 // 	// 	for (int j = 0; j < new.size; j++)
