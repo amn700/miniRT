@@ -1,13 +1,13 @@
 #include "../../includes/miniRT.h"
 
-bool        intersect(t_sphere sp, t_ray ray, t_inters **intersections);
-t_ray       transform_ray(t_ray ray, t_matrix m);
-t_matrix	translation(float x, float y, float z);
-t_matrix	shearing(t_propo propotion);
-t_matrix	identity(void);
-float	hit(t_inters *list);
-void	sort_intersections(t_inters **lst);
-t_sphere	sp_transform(t_matrix m, t_sphere sp);
+// bool        intersect(t_sphere sp, t_ray ray, t_inters **intersections);
+// t_ray       transform_ray(t_ray ray, t_matrix m);
+// t_matrix	translation(float x, float y, float z);
+// t_matrix	shearing(t_propo propotion);
+// t_matrix	identity(void);
+// float	hit(t_inters *list);
+// void	sort_intersections(t_inters **lst);
+// t_sphere	sp_transform(t_matrix m, t_sphere sp);
 
 // typedef struct t_shade_info
 // {

@@ -6,19 +6,19 @@
 #    By: amn <amn@student.42.fr>                    +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2024/01/01 00:00:00 by amn700            #+#    #+#              #
-#    Updated: 2025/09/30 12:50:00 by amn              ###   ########.fr        #
+#    Updated: 2025/11/05 23:50:19 by amn              ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
 # Project name
 NAME = miniRT
-
+#cc shot.c ../MLX42/build/libmlx42.a -lm -ldl -lglfw -pthread -lX11 -lGL -lrt -lXrandr -lXinerama -lXcursor -lXi -lXxf86vm
 # Compiler and flags
 CC = gcc
 CFLAGS = -Wall -Wextra -Werror -g 
 MATH_FLAGS = -lm
-# Linux MLX42 flags
-MLX_FLAGS = -ldl -lglfw -pthread
+# Linux MLX42 flags (do not repeat the static archive name here — it's in $(MLX42))
+MLX_FLAGS = -ldl -lglfw -pthread -lX11 -lGL -lrt -lXrandr -lXinerama -lXcursor -lXi -lXxf86vm
 
 # Directories
 SRC_DIR = src
@@ -61,7 +61,7 @@ GNL_OBJS = $(GNL_SRCS:$(GNL_DIR)/%.c=$(OBJ_DIR)/%.o)
 
 # Library files
 LIBFT = $(LIBFT_DIR)/libft.a
-MLX42 = ../libmlx42.a
+MLX42 = ../MLX42/build/libmlx42.a
 
 # Colors for output
 GREEN = \033[0;32m

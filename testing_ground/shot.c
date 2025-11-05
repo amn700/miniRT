@@ -280,7 +280,7 @@ void update(void *param)
 
     draw_line((t_screen){x0,y0}, (t_screen){x1,y1}, a->img, convert_color(a->color));
 }
-
+#include <math.h>
 
 int main()
 {
@@ -290,7 +290,7 @@ int main()
 
     t_tuple velocity = {1,1.8,0,0};
     projectile proj = {(t_tuple){0,1,0,1}, tuple_scalar_mult(normalizing_vector(velocity), 11.25)};
-    environemt env = {(t_tuple){0,-0.1,0,0}, (t_tuple){-0,-0.01,-0.0,0}};
+    environemt env = {(t_tuple){0,-0.9,0,0}, (t_tuple){0,      0.1,    0,    0}};
 
     t_anim anim = {proj, env, data.img, (t_tuple){1,0,0,1}};
 
