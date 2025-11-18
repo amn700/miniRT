@@ -6,7 +6,7 @@
 /*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/22 09:30:52 by amn               #+#    #+#             */
-/*   Updated: 2025/10/04 18:18:58 by amn              ###   ########.fr       */
+/*   Updated: 2025/11/06 19:26:39 by amn              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -173,7 +173,7 @@ t_material material(void)
 t_sphere	sphere(void)
 {
 	return (t_sphere){
-		. trans = identity(),
+		.trans = identity(),
 		.diam = 1,
 		.center = (t_tuple){0,0,0,1},
 		.material = material()};

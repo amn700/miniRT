@@ -6,14 +6,14 @@
 /*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/15 18:16:40 by mohchaib          #+#    #+#             */
-/*   Updated: 2025/10/04 17:31:25 by amn              ###   ########.fr       */
+/*   Updated: 2025/11/06 04:09:03 by amn              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../includes/miniRT.h"
 
 /* Pythagoras’ theorem
-	∣v∣=sqrt(x.2+y.2+z.2)
+	∣v∣=sqrt(x.2+y.2+z.2)k
 */
 
 //magnitude

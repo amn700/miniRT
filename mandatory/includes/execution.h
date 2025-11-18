@@ -12,6 +12,24 @@ typedef struct s_screen
 }   t_screen;
 
 
+typedef struct s_computations
+{
+	float		t;
+	t_object	*obj;
+	t_tuple		point;
+	t_tuple		eyev;
+	t_tuple		normalv;
+	bool		inside;
+}			t_comps;
+
+typedef struct s_world
+{
+	t_object    *objects;
+	t_light     *lights;
+}   t_world;
+
+
+t_comps	*prepare_computations(t_inters *intersection, t_ray ray);
 // void	draw_line(t_screen one, t_screen two, mlx_image_t *img, int color);
 
 //i want all the prototypes of the function in the files in src

@@ -6,7 +6,7 @@
 #    By: amn <amn@student.42.fr>                    +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2024/01/01 00:00:00 by amn700            #+#    #+#              #
-#    Updated: 2025/11/05 23:50:19 by amn              ###   ########.fr        #
+#    Updated: 2025/11/18 12:37:41 by amn              ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -50,6 +50,8 @@ SRCS = $(SRC_DIR)/main.c \
        $(SRC_DIR)/rendering/color_conversion.c \
        $(SRC_DIR)/rendering/coordinate_conversion.c \
        $(SRC_DIR)/rendering/image_export.c \
+	   $(SRC_DIR)/computations.c \
+	   $(SRC_DIR)/world_setup.c \
 
 # Get Next Line sources
 GNL_SRCS = $(GNL_DIR)/get_next_line.c \
