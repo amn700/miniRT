@@ -241,77 +241,73 @@ mlx_image_t *render(t_camera cam, t_world world)
 
 int main ()
 {
+	// Create the floor plane at y=0 (horizontal floor)
 	t_plane floor = plane();
-
-	// t_sphere floor = sphere();
-	// floor.trans = rotation_x(M_PI / 2);
-	floor.trans = multiply_matrix(translation(0, 0, 3), rotation_x(M_PI / 2));
-	// floor.trans = multiply_matrix(rotation_x(M_PI / 2), translation(0, 0, 3));
+	floor.trans = identity();  // No transformation needed, plane is already horizontal at y=0
 	floor.material = material();
-	floor.material.color = (t_tuple){1, 1, 1, 0};
+	floor.material.color = (t_tuple){0.8, 0.8, 0.8, 0};  // Light gray floor
 	floor.material.specular = 0;
-	// floor.material.diffuse = 0.9;
-	
-	// t_sphere left_wall = sphere();
-	// left_wall.trans = multiply_matrix(translation(0, 0, 5), multiply_matrix(rotation_y(-M_PI / 4), multiply_matrix(rotation_x(M_PI / 2), scaling(10, 0.01, 10))));
-	// left_wall.material = floor.material;
+	floor.material.diffuse = 0.9;
 
-	// t_sphere right_wall = sphere();
-	// right_wall.trans = multiply_matrix(translation(0, 0, 5), multiply_matrix(rotation_y(M_PI / 4), multiply_matrix(rotation_x(M_PI / 2), scaling(10, 0.01, 10))));
-	// right_wall.material = floor.material;
-
+	// Create middle sphere (largest)
 	t_sphere middle = sphere();
-	middle.trans = translation(-0.5, 1, 0.5);
+	middle.trans = translation(0, 1, 0);  // Sits on floor (radius 1, center at y=1)
 	middle.material = material();
-	middle.material.color = (t_tuple){0, 0, 1, 0};
+	middle.material.color = (t_tuple){0.2, 0.3, 0.8, 0};  // Blue
 	middle.material.diffuse = 0.7;
 	middle.material.specular = 0.3;
 
+	// Create right sphere (medium)
 	t_sphere right = sphere();
-	right.trans = multiply_matrix(translation(1.5, 0.5, -0.5), scaling(0.5, 0.5, 0.5));
+	right.trans = multiply_matrix(translation(2, 0.5, 0), scaling(0.5, 0.5, 0.5));
 	right.material = material();
-	right.material.color = (t_tuple){0, 1, 0, 0};
+	right.material.color = (t_tuple){0.3, 0.8, 0.3, 0};  // Green
 	right.material.diffuse = 0.7;
 	right.material.specular = 0.3;
 
+	// Create left sphere (smallest)
 	t_sphere left = sphere();
-	left.trans = multiply_matrix(translation(-1.5, 0.33, -0.75), scaling(0.33, 0.33, 0.33));
+	left.trans = multiply_matrix(translation(-2, 0.33, 0), scaling(0.33, 0.33, 0.33));
 	left.material = material();
-	left.material.color = (t_tuple){1, 0, 0, 0};
+	left.material.color = (t_tuple){0.8, 0.3, 0.3, 0};  // Red
 	left.material.diffuse = 0.7;
 	left.material.specular = 0.3;
 
+	// Create the world and add objects
 	t_world world = new_world();
 	ft_add_object(&(world.objects), new_object(OBJ_PLANE, (t_shapes)floor));
-	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)left_wall));
-	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)right_wall));
 	ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)middle));
 	ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)right));
 	ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)left));
-	// ft_add_light(&(world.lights), new_light((t_tuple){0, 0, -10, 1}, (t_tuple){1, 1, 1, 0}));
-	ft_add_light(&(world.lights), new_light((t_tuple){-10, 10, -10, 1}, (t_tuple){1, 1, 1, 0}));
 
-	// t_ray ray =(t_ray){{0, 0, 5, 1}, {0, 0, 1, 0}};
-	// t_inters * inter = intersect_world(world, ray);
-	// float hit_t = hit(inter);
-	// printf("Hit_t: %.2f\n", hit_t);
-	// while (inter && !f_equal(inter->t, hit_t))
-	// 	inter = inter->next;
-	// if (!inter)
-	// {
-	// 	printf("No intersection found at hit t\n");
-	// 	return 0;
-	// }
-	// t_comps * comp = prepare_computations(inter, ray);
-	// t_tuple color = shade_hit(world, comp);
-	// printf("Shaded color at hit: R: %.2f, G: %.2f, B: %.2f\n", color.x, color.y, color.z);
-	t_camera cam = camera(400, 400, M_PI / 3);
-	t_tuple from = (t_tuple){0, 1.5, -5, 1};
-	t_tuple to = (t_tuple){0, 1, 0, 1};
-	t_tuple up = (t_tuple){0, 1, 0, 0};
+	// Add two light sources
+	// Light from the side (left and above)
+	ft_add_light(&(world.lights), new_light((t_tuple){-10, 10, -10, 1}, (t_tuple){0.6, 0.6, 0.6, 0}));
+	// Light from the front (centered and above)
+	ft_add_light(&(world.lights), new_light((t_tuple){0, 10, -10, 1}, (t_tuple){0.6, 0.6, 0.6, 0}));
+
+	// Setup camera
+	t_camera cam = camera(800, 600, M_PI / 3);
+	t_tuple from = (t_tuple){0, 3, -8, 1};  // Camera position
+	t_tuple to = (t_tuple){0, 1, 0, 1};     // Look at center sphere
+	t_tuple up = (t_tuple){0, 1, 0, 0};     // Up vector
 	cam.transform = view_transformation(from, to, up);
+	
+	// Render the scene
 	mlx_image_t *image = render(cam, world);
 	mlx_image_to_ppm(image, "output.ppm", 255);
+	
+	printf("Scene rendered successfully to output.ppm\n");
+	printf("Scene contains:\n");
+	printf("  - Floor plane at y=0\n");
+	printf("  - Middle sphere (blue, radius 1.0) at (0, 1, 0)\n");
+	printf("  - Right sphere (green, radius 0.5) at (2, 0.5, 0)\n");
+	printf("  - Left sphere (red, radius 0.33) at (-2, 0.33, 0)\n");
+	printf("  - Light source from side at (-10, 10, -10)\n");
+	printf("  - Light source from front at (0, 10, -10)\n");
+	printf("  - Shadow acne prevention using over_point with EPSILON offset\n");
+	
+	return 0;
 }
 
 // int main ()

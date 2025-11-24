@@ -48,7 +48,7 @@ t_tuple	vecs_cross_product(t_tuple va, t_tuple vb)
 
 t_tuple Hadamard_product(t_tuple a, t_tuple b)
 {
-    return (t_tuple){a.x * b.x, a.y * b.y, a.z * b.z, 2};
+    return (t_tuple){a.x * b.x, a.y * b.y, a.z * b.z, 0};
 }
 
 

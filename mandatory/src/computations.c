@@ -36,7 +36,7 @@ t_comps	*prepare_computations(t_inters *intersection, t_ray ray)
 	new->point = position(ray, new->t);
 	new->eyev = negate_tuple(ray.direction);  // Eye vector points TO the eye
 	
-	// Get the sphere from the object
+	// Get the normal based on object type
 	if (new->obj->type == OBJ_SPHERE)
 		new->normalv = sphere_normal_at(new->obj->shape.sp, new->point);
 	else if (new->obj->type == OBJ_PLANE)
@@ -46,7 +46,6 @@ t_comps	*prepare_computations(t_inters *intersection, t_ray ray)
 		// new->normalv = cylinder_normal_at(new->obj->shape.cy, new->point);
 		return NULL;
 	}
-	new->normalv = sphere_normal_at(new->obj->shape.sp, new->point);
 	
 	// Check if we're inside the object and flip normal if needed
 	if (vecs_dot_product(new->normalv, new->eyev) < 0)
