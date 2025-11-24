@@ -241,6 +241,12 @@ mlx_image_t *render(t_camera cam, t_world world)
 
 int main ()
 {
+	// Scene configuration constants
+	const t_tuple LIGHT_INTENSITY = (t_tuple){0.6, 0.6, 0.6, 0};
+	const int RENDER_WIDTH = 800;
+	const int RENDER_HEIGHT = 600;
+	const float CAMERA_FOV = M_PI / 3;
+
 	// Create the floor plane at y=0 (horizontal floor)
 	t_plane floor = plane();
 	floor.trans = identity();  // No transformation needed, plane is already horizontal at y=0
@@ -282,12 +288,12 @@ int main ()
 
 	// Add two light sources
 	// Light from the side (left and above)
-	ft_add_light(&(world.lights), new_light((t_tuple){-10, 10, -10, 1}, (t_tuple){0.6, 0.6, 0.6, 0}));
+	ft_add_light(&(world.lights), new_light((t_tuple){-10, 10, -10, 1}, LIGHT_INTENSITY));
 	// Light from the front (centered and above)
-	ft_add_light(&(world.lights), new_light((t_tuple){0, 10, -10, 1}, (t_tuple){0.6, 0.6, 0.6, 0}));
+	ft_add_light(&(world.lights), new_light((t_tuple){0, 10, -10, 1}, LIGHT_INTENSITY));
 
 	// Setup camera
-	t_camera cam = camera(800, 600, M_PI / 3);
+	t_camera cam = camera(RENDER_WIDTH, RENDER_HEIGHT, CAMERA_FOV);
 	t_tuple from = (t_tuple){0, 3, -8, 1};  // Camera position
 	t_tuple to = (t_tuple){0, 1, 0, 1};     // Look at center sphere
 	t_tuple up = (t_tuple){0, 1, 0, 0};     // Up vector
