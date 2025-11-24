@@ -6,7 +6,7 @@
 /*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/22 09:30:52 by amn               #+#    #+#             */
-/*   Updated: 2025/11/06 19:26:39 by amn              ###   ########.fr       */
+/*   Updated: 2025/11/23 06:58:36 by amn              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -97,7 +97,7 @@ void	sort_intersections(t_inters **lst)
 	}
 }
 
-bool    intersect(t_sphere *sp, t_ray ray, t_inters **intersections)
+bool    intersect_sphere(t_sphere *sp, t_ray ray, t_inters **intersections)
 {
 	t_tuple sp_to_ray = substract_tuple(ray.origin, sp->center);
 	float a = vecs_dot_product(ray.direction, ray.direction);
@@ -162,7 +162,7 @@ t_tuple	position(t_ray ray, float distance)
 t_material material(void)
 {
     return (t_material){
-		.color = {1,1,1},
+		.color = {1, 1, 1, 0},
         .ambient = 0.1,
         .diffuse = 0.9,
         .specular = 0.9,

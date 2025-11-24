@@ -9,7 +9,7 @@ bool	mlx_image_to_ppm(mlx_image_t *img, char *string, unsigned int range)
 	fprintf(output, "%i %i\n", img->width, img->height);
 	fprintf(output, "%u\n", range);
 	int line_len = 0;
-	for (int i = 0; i < 800 * 800 * 4; i += 4)
+	for (int i = 0; i < (int)(img->width * img->height * 4); i += 4)
 	{
 		uint8_t r = img->pixels[i + 0];
 		uint8_t g = img->pixels[i + 1];

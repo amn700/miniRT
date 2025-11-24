@@ -1,6 +1,6 @@
 #include "../../includes/miniRT.h"
 
-t_tuple normal_at(t_sphere sp, t_tuple p)
+t_tuple sphere_normal_at(t_sphere sp, t_tuple p)
 {
     t_matrix inverse = inverse_matrix(sp.trans);
     t_tuple object_point = multiply_matrix_by_tuple(inverse, p);

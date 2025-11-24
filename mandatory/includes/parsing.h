@@ -32,7 +32,7 @@ typedef struct s_ray
 {
     t_tuple origin;//point
     t_tuple direction;//vector
-}   t_ray;
+}   		t_ray;
 ////////////////////////////////////////////////
 typedef enum e_obj_type
 {
@@ -40,14 +40,6 @@ typedef enum e_obj_type
     OBJ_PLANE,
     OBJ_CYLINDER
 }		t_obj_type;
-
-
-typedef struct s_light
-{
-	t_tuple			origin;
-	t_tuple			color;
-	struct s_light	*next;
-}			t_light;
 
 typedef struct s_material
 {
@@ -58,6 +50,7 @@ typedef struct s_material
     float           shininess;
 }			t_material;
 
+t_material material(void);
 typedef struct s_sphere
 {
 	t_tuple	center;
@@ -66,19 +59,12 @@ typedef struct s_sphere
 	t_material material;
 }			t_sphere;
 
-typedef struct s_rgb
-{
-	uint8_t	red;
-	uint8_t	green;
-	uint8_t	blue;
-	uint8_t	alpha;
-}			t_rgba;
-
 typedef struct s_plane
 {
 	t_tuple	point;
 	t_tuple	normal;
-	t_rgba	color;
+	t_matrix trans;
+	t_material material;
 }			t_plane;
 
 typedef struct s_cylinder
@@ -87,7 +73,8 @@ typedef struct s_cylinder
 	t_tuple	axis;
 	float	diameter;
 	float	height;
-	t_rgba	color;
+	t_matrix trans;
+	t_material material;
 }			t_cylinder;
 
 typedef union u_shape
@@ -104,6 +91,21 @@ typedef struct s_object
     struct s_object	*next;
 }   				t_object;
 
+// typedef struct s_rgb
+// {
+// 	uint8_t	red;
+// 	uint8_t	green;
+// 	uint8_t	blue;
+// 	uint8_t	alpha;
+// }			t_rgba;
+
+typedef struct s_light
+{
+	t_tuple			origin;
+	t_tuple			color;
+	struct s_light	*next;
+}			t_light;
+
 typedef struct s_inters
 {
     float               t;
@@ -112,20 +114,21 @@ typedef struct s_inters
 }                       t_inters;
 ///////////////////////////////////////////////
 
+t_tuple plane_normal_at(t_plane pl, t_tuple p);
 
-typedef struct s_Color_duo
-{
-	uint32_t		color1;
-	uint32_t		color2;
-}					t_Color_duo;
+// typedef struct s_Color_duo
+// {
+// 	uint32_t		color1;
+// 	uint32_t		color2;
+// }					t_Color_duo;
 
 
-typedef struct s_Camera
-{
-	t_tuple	coord;
-	t_tuple	orient_v;
-	int		fov;
-}			t_Camera;
+// typedef struct s_Camera
+// {
+// 	t_tuple	coord;
+// 	t_tuple	orient_v;
+// 	int		fov;
+// }			t_Camera;
 
 // typedef struct s_Ambient_light
 // {

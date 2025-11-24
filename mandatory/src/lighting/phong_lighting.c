@@ -5,11 +5,19 @@ t_light point_light(t_tuple point, t_tuple color)
     return (t_light){.color = color, .origin = point};
 }
 
-t_tuple lighting(t_material material, t_light light, t_tuple position, t_tuple eyev, t_tuple normalv)
+t_tuple lighting(t_material material, t_light light, t_tuple position, t_tuple eyev, t_tuple normalv, bool in_shadow)
 {
     t_tuple effective_color = Hadamard_product(material.color , light.color);
     t_tuple lightv = normalizing_vector(substract_tuple(light.origin, position));
     t_tuple ambient = tuple_scalar_mult(effective_color, material.ambient);
+    
+    // If in shadow, return only ambient lighting
+    if (in_shadow)
+    {
+        ambient.w = 0;
+        return ambient;
+    }
+    
     float ldn = vecs_dot_product(lightv, normalv);
     t_tuple diffuse;
     t_tuple specular;
@@ -33,5 +41,7 @@ t_tuple lighting(t_material material, t_light light, t_tuple position, t_tuple e
             specular = tuple_scalar_mult(tuple_scalar_mult(light.color, material.specular), factor);
         }
     }
-    return add_tuple(add_tuple(ambient, diffuse), specular);
+    t_tuple result = add_tuple(add_tuple(ambient, diffuse), specular);
+    result.w = 0;  // Ensure w component is 0 for colors
+    return result;
 }

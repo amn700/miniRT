@@ -6,7 +6,7 @@
 #    By: amn <amn@student.42.fr>                    +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2024/01/01 00:00:00 by amn700            #+#    #+#              #
-#    Updated: 2025/11/18 12:37:41 by amn              ###   ########.fr        #
+#    Updated: 2025/11/23 16:23:01 by amn              ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -30,32 +30,34 @@ MLX42_DIR = ../MLX42
 
 # Include paths
 INCLUDES = -I$(INC_DIR) \
-           -I$(LIBFT_DIR) \
-           -I$(GNL_DIR) \
-           -I$(MLX42_DIR)/include
+		   -I$(LIBFT_DIR) \
+		   -I$(GNL_DIR) \
+		   -I$(MLX42_DIR)/include
 
 # Source files
 SRCS = $(SRC_DIR)/main.c \
-       $(SRC_DIR)/math/tuple_operations.c \
-       $(SRC_DIR)/math/vector_operations.c \
-       $(SRC_DIR)/math/matrix_operations.c \
-       $(SRC_DIR)/math/transformations.c \
-       $(SRC_DIR)/math/vector_reflection.c \
-       $(SRC_DIR)/geometry/rays.c \
-       $(SRC_DIR)/geometry/normals.c \
-       $(SRC_DIR)/lighting/light_and_shades.c \
-       $(SRC_DIR)/lighting/phong_lighting.c \
-       $(SRC_DIR)/rendering/execution.c \
-       $(SRC_DIR)/rendering/dda.c \
-       $(SRC_DIR)/rendering/color_conversion.c \
-       $(SRC_DIR)/rendering/coordinate_conversion.c \
-       $(SRC_DIR)/rendering/image_export.c \
+	   $(SRC_DIR)/geometry/cylinder.c \
+	   $(SRC_DIR)/geometry/plane.c \
+	   $(SRC_DIR)/math/tuple_operations.c \
+	   $(SRC_DIR)/math/vector_operations.c \
+	   $(SRC_DIR)/math/matrix_operations.c \
+	   $(SRC_DIR)/math/transformations.c \
+	   $(SRC_DIR)/math/vector_reflection.c \
+	   $(SRC_DIR)/geometry/rays.c \
+	   $(SRC_DIR)/geometry/normals.c \
+	   $(SRC_DIR)/lighting/light_and_shades.c \
+	   $(SRC_DIR)/lighting/phong_lighting.c \
+	   $(SRC_DIR)/rendering/execution.c \
+	   $(SRC_DIR)/rendering/dda.c \
+	   $(SRC_DIR)/rendering/color_conversion.c \
+	   $(SRC_DIR)/rendering/coordinate_conversion.c \
+	   $(SRC_DIR)/rendering/image_export.c \
 	   $(SRC_DIR)/computations.c \
 	   $(SRC_DIR)/world_setup.c \
 
 # Get Next Line sources
 GNL_SRCS = $(GNL_DIR)/get_next_line.c \
-           $(GNL_DIR)/get_next_line_utils.c
+		   $(GNL_DIR)/get_next_line_utils.c
 
 # Object files
 OBJS = $(SRCS:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)

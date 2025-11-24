@@ -2,7 +2,8 @@
 #define EXECUTION_H
 
 #ifndef EPSILON
-# define EPSILON 1e-6f
+// # define EPSILON 0.01f
+# define EPSILON 1e-6
 #endif
 
 typedef struct s_screen
@@ -19,13 +20,14 @@ typedef struct s_computations
 	t_tuple		point;
 	t_tuple		eyev;
 	t_tuple		normalv;
+	t_tuple		over_point;
 	bool		inside;
 }			t_comps;
 
 typedef struct s_world
 {
 	t_object    *objects;
-	t_light     *lights;
+	t_light     *lights; 
 }   t_world;
 
 
@@ -46,7 +48,7 @@ t_tuple	vecs_cross_product(t_tuple va, t_tuple vb);
 t_tuple Hadamard_product(t_tuple a, t_tuple b);
 float	vector_magnitude(t_tuple v);
 t_tuple reflect(t_tuple in, t_tuple normal);
-t_tuple lighting(t_material material, t_light light, t_tuple position, t_tuple eyev, t_tuple normalv);
+t_tuple lighting(t_material material, t_light light, t_tuple position, t_tuple eyev, t_tuple normalv, bool in_shadow);
 t_light point_light(t_tuple position, t_tuple intensity);
 t_matrix identity(void);
 t_matrix translation(float x, float y, float z);
@@ -66,19 +68,19 @@ float		cofactor(t_matrix m, int row, int col);
 bool		is_invertible(t_matrix m);
 t_matrix	inverse_matrix(t_matrix m);
 t_ray       transform_ray(t_ray ray, t_matrix m);
-t_matrix	chain_transformations(t_matrix *matrices, int count);
+// t_matrix	chain_transformations(t_matrix *matrices, int count);
 t_sphere	sp_transform(t_matrix m, t_sphere sp);
-t_tuple normal_at(t_sphere sp, t_tuple p);
+t_tuple 	sphere_normal_at(t_sphere sp, t_tuple p);
 t_material material(void);
 t_sphere	sphere(void);
 float	hit(t_inters *list);
-bool        intersect(t_sphere *sp, t_ray ray, t_inters **intersections);
+bool        intersect_sphere(t_sphere *sp, t_ray ray, t_inters **intersections);
 bool	mlx_image_to_ppm(mlx_image_t *img, char *string, unsigned int range);
 int convert_color(t_tuple c);
 t_tuple point(int pixel_x, int pixel_y, int canvas_width);
 
 void sort_intersections(t_inters **lst);
-t_inters *intersect_sphere(t_sphere sp, t_ray ray);
+// t_inters *intersect_sphere(t_sphere sp, t_ray ray);
 t_tuple	position(t_ray ray, float distance);
 t_inters *intersection(float t, t_shapes shape);
 t_inters *intersections_new(void);

@@ -19,6 +19,7 @@ t_comps	*new_comps(void)
 	comp->eyev = (t_tuple){0,0,0,0};
 	comp->normalv = (t_tuple){0,0,0,0};
 	comp->point = (t_tuple){0,0,0,1};
+	comp->over_point = (t_tuple){0,0,0,1};
 	comp->t = 0.0;
 	comp->obj = NULL;
 	comp->inside = false;
@@ -30,20 +31,37 @@ t_comps	*prepare_computations(t_inters *intersection, t_ray ray)
 	t_comps *new = new_comps();
 	if (!new)
 		return NULL;
-	new->t = hit(intersection);
+	new->t = intersection->t;
 	new->obj = intersection->object;
 	new->point = position(ray, new->t);
 	new->eyev = negate_tuple(ray.direction);  // Eye vector points TO the eye
 	
 	// Get the sphere from the object
-	new->normalv = normal_at(new->obj->shape.sp, new->point);
+	if (new->obj->type == OBJ_SPHERE)
+		new->normalv = sphere_normal_at(new->obj->shape.sp, new->point);
+	else if (new->obj->type == OBJ_PLANE)
+		new->normalv = plane_normal_at(new->obj->shape.pl, new->point);
+	else if (new->obj->type == OBJ_CYLINDER)
+	{
+		// new->normalv = cylinder_normal_at(new->obj->shape.cy, new->point);
+		return NULL;
+	}
+	new->normalv = sphere_normal_at(new->obj->shape.sp, new->point);
 	
 	// Check if we're inside the object and flip normal if needed
 	if (vecs_dot_product(new->normalv, new->eyev) < 0)
 	{
-		new->normalv = negate_tuple(new->normalv);  // Flip normal if inside
 		new->inside = true;
+		new->normalv = negate_tuple(new->normalv);  // Flip normal for shading
 	}
+	else
+	{
+		new->inside = false;
+	}
+	
+	// Always offset in the direction of the (possibly flipped) normal
+	// After flipping, the normal points away from the surface toward the eye
+	new->over_point = add_tuple(new->point, tuple_scalar_mult(new->normalv, EPSILON));
 	
 	return new;
 }

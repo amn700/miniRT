@@ -6,11 +6,11 @@
 /*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/23 08:50:00 by amn               #+#    #+#             */
-/*   Updated: 2025/09/26 05:33:48 by amn              ###   ########.fr       */
+/*   Updated: 2025/11/23 06:59:56 by amn              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../../includes/miniRT.h"
+// #include "../../includes/miniRT.h"
 #include <stdlib.h>
 
 /**
@@ -234,7 +234,7 @@ t_inters *intersect_sphere_objects(t_sphere sp, t_ray ray)
  * @param ray The ray to cast
  * @return List of intersection objects, or NULL if no intersections
  */
-t_inters *intersect_sphere(t_sphere sp, t_ray ray)
-{
-    return intersect_sphere_objects(sp, ray);
-}
+// t_inters *intersect_sphere(t_sphere sp, t_ray ray)
+// {
+//     return intersect_sphere_objects(sp, ray);
+// }

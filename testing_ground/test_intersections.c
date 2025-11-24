@@ -6,7 +6,7 @@
 /*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/23 09:00:00 by amn               #+#    #+#             */
-/*   Updated: 2025/09/23 09:02:05 by amn              ###   ########.fr       */
+/*   Updated: 2025/11/23 06:59:37 by amn              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -159,46 +159,46 @@ void intersections_free(t_inters *list)
     }
 }
 
-t_inters *intersect_sphere(t_sphere sp, t_ray ray)
-{
-    t_tuple sp_to_ray;
-    float a, b, c, discriminant;
-    float t1, t2;
-    t_inters *intersections_list;
-    t_inters *intersection1;
-    t_inters *intersection2;
-    t_shapes shape;
+// t_inters *intersect_sphere(t_sphere sp, t_ray ray)
+// {
+//     t_tuple sp_to_ray;
+//     float a, b, c, discriminant;
+//     float t1, t2;
+//     t_inters *intersections_list;
+//     t_inters *intersection1;
+//     t_inters *intersection2;
+//     t_shapes shape;
 
-    shape.sp = sp;
+//     shape.sp = sp;
 
-    sp_to_ray = substract_tuple(ray.origin, sp.center);
-    a = vecs_dot_product(ray.direction, ray.direction);
-    b = 2 * vecs_dot_product(ray.direction, sp_to_ray);
-    c = vecs_dot_product(sp_to_ray, sp_to_ray) - 1;
-    discriminant = (b * b) - (4 * a * c);
+//     sp_to_ray = substract_tuple(ray.origin, sp.center);
+//     a = vecs_dot_product(ray.direction, ray.direction);
+//     b = 2 * vecs_dot_product(ray.direction, sp_to_ray);
+//     c = vecs_dot_product(sp_to_ray, sp_to_ray) - 1;
+//     discriminant = (b * b) - (4 * a * c);
     
-    if (discriminant < 0)
-        return (NULL);
+//     if (discriminant < 0)
+//         return (NULL);
     
-    t1 = (-b - sqrt(discriminant)) / (2 * a);
-    t2 = (-b + sqrt(discriminant)) / (2 * a);
+//     t1 = (-b - sqrt(discriminant)) / (2 * a);
+//     t2 = (-b + sqrt(discriminant)) / (2 * a);
     
-    intersections_list = intersections_new();
-    intersection1 = intersection(t1, shape);
-    intersection2 = intersection(t2, shape);
+//     intersections_list = intersections_new();
+//     intersection1 = intersection(t1, shape);
+//     intersection2 = intersection(t2, shape);
     
-    if (!intersection1 || !intersection2)
-    {
-        intersection_free(intersection1);
-        intersection_free(intersection2);
-        return (NULL);
-    }
+//     if (!intersection1 || !intersection2)
+//     {
+//         intersection_free(intersection1);
+//         intersection_free(intersection2);
+//         return (NULL);
+//     }
     
-    intersections_add(&intersections_list, intersection1);
-    intersections_add(&intersections_list, intersection2);
+//     intersections_add(&intersections_list, intersection1);
+//     intersections_add(&intersections_list, intersection2);
     
-    return (intersections_list);
-}
+//     return (intersections_list);
+// }
 
 // Test functions based on "The Ray Tracer Challenge"
 void test_ray_sphere_intersection()

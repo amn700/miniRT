@@ -6,6 +6,7 @@
 // 	t_light     *lights;
 // }   t_world;
 
+bool    intersect_plane(t_plane *pl, t_ray ray, t_inters **intersections);
 t_world new_world(void)
 { 
 	t_world world;
@@ -82,7 +83,15 @@ t_inters *intersect_world(t_world world, t_ray ray)
 		if (obj->type == OBJ_SPHERE)
 		{
 			t_ray transformed_ray = transform_ray(ray, inverse_matrix(obj->shape.sp.trans));
-			intersect(&obj->shape.sp, transformed_ray, &all_intersections);
+			intersect_sphere(&obj->shape.sp, transformed_ray, &all_intersections);
+		}
+		else if (obj->type == OBJ_PLANE)
+		{
+			t_ray transformed_ray = transform_ray(ray, inverse_matrix(obj->shape.pl.trans));
+			intersect_plane(&obj->shape.pl, transformed_ray, &all_intersections);
+			// Implement plane intersection logic here
+			// t_ray transformed_ray = transform_ray(ray, inverse_matrix(obj->shape.pl.trans));
+			// intersect_plane(&obj->shape.pl, transformed_ray, &all_intersections);
 		}
 		obj = obj->next;
 	}
