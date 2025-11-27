@@ -14,7 +14,7 @@ int main() {
         t_tuple point = position(ray, inters->t);
         printf("Intersection point: (%f, %f, %f)\n", point.x, point.y, point.z);
         
-        t_tuple normal = plane_normal_at(pl, point);
+        t_tuple normal = plane_normal_at(pl);
         printf("Normal: (%f, %f, %f)\n", normal.x, normal.y, normal.z);
     } else {
         printf("No intersection\n");

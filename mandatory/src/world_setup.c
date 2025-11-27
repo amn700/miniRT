@@ -5,7 +5,7 @@
 // 	t_object    *objects;
 // 	t_light     *lights;
 // }   t_world;
-
+bool    intersect_cylinder(t_cylinder *cyl, t_ray ray, t_inters **intersections);
 bool    intersect_plane(t_plane *pl, t_ray ray, t_inters **intersections);
 t_world new_world(void)
 { 
@@ -89,9 +89,11 @@ t_inters *intersect_world(t_world world, t_ray ray)
 		{
 			t_ray transformed_ray = transform_ray(ray, inverse_matrix(obj->shape.pl.trans));
 			intersect_plane(&obj->shape.pl, transformed_ray, &all_intersections);
-			// Implement plane intersection logic here
-			// t_ray transformed_ray = transform_ray(ray, inverse_matrix(obj->shape.pl.trans));
-			// intersect_plane(&obj->shape.pl, transformed_ray, &all_intersections);
+		}
+		else if (obj->type == OBJ_CYLINDER)
+		{
+			t_ray transformed_ray = transform_ray(ray, inverse_matrix(obj->shape.cy.trans));
+			intersect_cylinder(&obj->shape.cy, transformed_ray, &all_intersections);
 		}
 		obj = obj->next;
 	}

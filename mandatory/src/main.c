@@ -5,15 +5,18 @@ void	ft_add_light(t_light **lst, t_light *new);
 t_world new_world(void);
 t_inters *intersect_world(t_world world, t_ray ray);
 
+// t_cylinder cylinder(void);
 
-bool is_shadowed(t_world world, t_tuple point, t_light *light)
+bool    intersect_cylinder(t_cylinder *cyl, t_ray ray, t_inters **intersections);
+t_tuple cylinder_normal_at(t_cylinder cyl, t_tuple point);
+bool  is_shadowed(t_world world, t_tuple point, t_light *light)
 {
 	t_tuple v = substract_tuple(light->origin, point);
 	float distance = vector_magnitude(v);
 	t_tuple direction = normalizing_vector(v);
 
-	t_ray r = {point, direction};
-	t_inters *intersections = intersect_world(world, r);
+	t_ray shadow_ray = {point, direction};
+	t_inters *intersections = intersect_world(world, shadow_ray );
 	float h = hit(intersections);
 	
 	// Free the intersection list
@@ -43,15 +46,12 @@ t_tuple shade_hit(t_world world, t_comps *comp)
 		// Use over_point to avoid shadow acne
 		t_tuple light_contribution;
 		if (comp->obj->type == OBJ_SPHERE)
-		{
-			 light_contribution = lighting(comp->obj->shape.sp.material, *light, comp->point, comp->eyev, comp->normalv, in_shadow);		}
+			 light_contribution = lighting(comp->obj->shape.sp.material, *light, comp->point, comp->eyev, comp->normalv, in_shadow);
 		else if (comp->obj->type == OBJ_PLANE)
-		{
-			 light_contribution = lighting(comp->obj->shape.pl.material, *light, comp->point, comp->eyev, comp->normalv, in_shadow);
-		}
+			 light_contribution = lighting(comp->obj->shape.pl.material, *light, comp->point, comp->eyev, comp->normalv, in_shadow); 
 		else if (comp->obj->type == OBJ_CYLINDER)
 		{
-			light_contribution = (t_tuple) {0,0,0,0};
+			light_contribution = lighting(comp->obj->shape.cy.material, *light, comp->point, comp->eyev, comp->normalv, in_shadow);
 		}
 		final_color = add_tuple(final_color, light_contribution);
 		light = light->next;
@@ -237,84 +237,527 @@ mlx_image_t *render(t_camera cam, t_world world)
 	return img;
 }
 
- t_plane plane(void);
-
+t_plane plane(void);
+t_cylinder cylinder(void);
+void	ft_add_intersection(t_inters **lst, t_inters *new);
+t_inters	*new_intersection(float t, t_object *obj);
 int main ()
 {
-	// Scene configuration constants
-	const t_tuple LIGHT_INTENSITY = (t_tuple){0.6, 0.6, 0.6, 0};
-	const int RENDER_WIDTH = 800;
-	const int RENDER_HEIGHT = 600;
-	const float CAMERA_FOV = M_PI / 3;
-
-	// Create the floor plane at y=0 (horizontal floor)
+	t_world world = new_world();
+	
 	t_plane floor = plane();
-	floor.trans = identity();  // No transformation needed, plane is already horizontal at y=0
+	floor.trans = identity();  // Plane at y=0 by default
 	floor.material = material();
-	floor.material.color = (t_tuple){0.8, 0.8, 0.8, 0};  // Light gray floor
+	floor.material.color = (t_tuple){1, 1, 1, 0};  // Light gray
 	floor.material.specular = 0;
 	floor.material.diffuse = 0.9;
-
-	// Create middle sphere (largest)
-	t_sphere middle = sphere();
-	middle.trans = translation(0, 1, 0);  // Sits on floor (radius 1, center at y=1)
-	middle.material = material();
-	middle.material.color = (t_tuple){0.2, 0.3, 0.8, 0};  // Blue
-	middle.material.diffuse = 0.7;
-	middle.material.specular = 0.3;
-
-	// Create right sphere (medium)
-	t_sphere right = sphere();
-	right.trans = multiply_matrix(translation(2, 0.5, 0), scaling(0.5, 0.5, 0.5));
-	right.material = material();
-	right.material.color = (t_tuple){0.3, 0.8, 0.3, 0};  // Green
-	right.material.diffuse = 0.7;
-	right.material.specular = 0.3;
-
-	// Create left sphere (smallest)
-	t_sphere left = sphere();
-	left.trans = multiply_matrix(translation(-2, 0.33, 0), scaling(0.33, 0.33, 0.33));
-	left.material = material();
-	left.material.color = (t_tuple){0.8, 0.3, 0.3, 0};  // Red
-	left.material.diffuse = 0.7;
-	left.material.specular = 0.3;
-
-	// Create the world and add objects
-	t_world world = new_world();
-	ft_add_object(&(world.objects), new_object(OBJ_PLANE, (t_shapes)floor));
-	ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)middle));
-	ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)right));
-	ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)left));
-
-	// Add two light sources
-	// Light from the side (left and above)
-	ft_add_light(&(world.lights), new_light((t_tuple){-10, 10, -10, 1}, LIGHT_INTENSITY));
-	// Light from the front (centered and above)
-	ft_add_light(&(world.lights), new_light((t_tuple){0, 10, -10, 1}, LIGHT_INTENSITY));
-
-	// Setup camera
-	t_camera cam = camera(RENDER_WIDTH, RENDER_HEIGHT, CAMERA_FOV);
-	t_tuple from = (t_tuple){0, 3, -8, 1};  // Camera position
-	t_tuple to = (t_tuple){0, 1, 0, 1};     // Look at center sphere
-	t_tuple up = (t_tuple){0, 1, 0, 0};     // Up vector
-	cam.transform = view_transformation(from, to, up);
 	
-	// Render the scene
-	mlx_image_t *image = render(cam, world);
-	mlx_image_to_ppm(image, "output.ppm", 255);
+	t_cylinder cyl = cylinder();
+	cyl.trans = multiply_matrix(translation(0, 1, 0), multiply_matrix(rotation_z(M_PI / 2), scaling(1, 2, 1)));
+	cyl.material = material();
+	cyl.material.color = (t_tuple){1, 0, 0, 0};
+	cyl.material.specular = 0.5;
+	cyl.material.diffuse = 0.7;
+	cyl.minimum = 0;
+	cyl.maximum = 0.5;
+	t_cylinder cyl1 = cylinder();
+	cyl1.trans = multiply_matrix(translation(0, 1, 0), multiply_matrix(rotation_z(M_PI / 2), scaling(1, 2, 1)));
+	cyl1.material = material();
+	cyl1.material.color = (t_tuple){0, 0, 1, 0};
+	cyl1.material.specular = 0.5;
+	cyl1.material.diffuse = 0.7;
+	cyl1.minimum = -0.5;
+	cyl1.maximum = 0;
+
+	t_sphere sp = sphere();
+	sp.material = material();
+	sp.trans  = multiply_matrix(translation(-1, 1, 0), scaling(1, 1, 1));
+	sp.material.specular = 0.5;
+	sp.material.diffuse = 0.7;
+	sp.material.color = (t_tuple){1,0,0,0};
+	t_sphere sp1 = sphere();
+	sp1.material = material();
+	sp1.trans  = multiply_matrix(translation(1, 1, 0), scaling(1, 1, 1));
+	sp1.material.specular = 0.5;
+	sp1.material.diffuse = 0.7;
+	sp1.material.color = (t_tuple){0,0,1,0};
+
+	t_object *sp_obj = new_object(OBJ_SPHERE, (t_shapes){.sp = sp});
+	t_object *sp1_obj = new_object(OBJ_SPHERE, (t_shapes){.sp = sp1});
+	t_object *floor_obj = new_object(OBJ_PLANE, (t_shapes){.pl = floor});
+	t_object *cyl_obj = new_object(OBJ_CYLINDER, (t_shapes){.cy = cyl});
+	t_object *cyl1_obj = new_object(OBJ_CYLINDER, (t_shapes){.cy = cyl1});
 	
-	printf("Scene rendered successfully to output.ppm\n");
-	printf("Scene contains:\n");
-	printf("  - Floor plane at y=0\n");
-	printf("  - Middle sphere (blue, radius 1.0) at (0, 1, 0)\n");
-	printf("  - Right sphere (green, radius 0.5) at (2, 0.5, 0)\n");
-	printf("  - Left sphere (red, radius 0.33) at (-2, 0.33, 0)\n");
-	printf("  - Light source from side at (-10, 10, -10)\n");
-	printf("  - Light source from front at (0, 10, -10)\n");
-	printf("  - Shadow acne prevention using over_point with EPSILON offset\n");
+	ft_add_object(&world.objects, floor_obj);
+	ft_add_object(&world.objects, cyl_obj);
+	ft_add_object(&world.objects, cyl1_obj);
+	ft_add_object(&world.objects, sp_obj);
+	ft_add_object(&world.objects, sp1_obj);
 	
+	t_light *light = new_light((t_tuple){-10, 10, -10, 1}, (t_tuple){1, 1, 1, 0});
+	ft_add_light(&world.lights, light);
+	t_camera cam = camera(1920	, 1080, M_PI / 3);
+	cam.transform = view_transformation((t_tuple){0, 1.5, -
+		5, 1}, (t_tuple){0, 1, 0, 1}, (t_tuple){0, 1, 0, 0});
+		
+		mlx_image_t *image = render(cam, world);
+		mlx_image_to_ppm(image, "output.ppm", 255);
+		// mlx_loop(mlx);
 	return 0;
 }
+
+// int main ()
+// {
+// 	// Scene configuration constants
+// 	const t_tuple LIGHT_INTENSITY = (t_tuple){1, 1, 1, 0};
+// 	const int RENDER_WIDTH = 1920;
+// 	const int RENDER_HEIGHT = 1080;
+// 	const float CAMERA_FOV = M_PI / 3;
+
+// 	// Floor plane at y=0 (horizontal, below the hexagon)
+// 	t_plane floor = plane();
+// 	floor.trans = identity();  // Plane at y=0 by default
+// 	floor.material = material();
+// 	floor.material.color = (t_tuple){0.8, 0.8, 0.8, 0};  // Light gray
+// 	floor.material.specular = 0;
+// 	floor.material.diffuse = 0.9;
+
+// 	// Hexagon walls - 6 VERTICAL planes rotated around Y axis by 60° increments
+// 	// First rotate plane to vertical (90° around X), then translate and rotate around Y
+	
+// 	// t_plane wall1 = plane();  // 0° (facing center from -Z direction)
+// 	// wall1.trans = multiply_matrix(multiply_matrix(rotation_y(0), translation(0, 0, 2)), rotation_x(M_PI / 2));
+// 	// wall1.material = material();
+// 	// wall1.material.color = (t_tuple){1, 0, 0, 0};  // Red
+// 	// wall1.material.specular = 0;
+// 	// wall1.material.diffuse = 0.9;
+
+// 	// t_plane wall2 = plane();  // 60° 
+// 	// wall2.trans = multiply_matrix(multiply_matrix(rotation_y(M_PI / 3), translation(0, 0, 2)), rotation_x(M_PI / 2));
+// 	// wall2.material = material();
+// 	// wall2.material.color = (t_tuple){0, 1, 0, 0};  // Green
+// 	// wall2.material.specular = 0;
+// 	// wall2.material.diffuse = 0.9;
+
+// 	// t_plane wall3 = plane();  // 120°
+// 	// wall3.trans = multiply_matrix(multiply_matrix(rotation_y(2 * M_PI / 3), translation(0, 0, 2)), rotation_x(M_PI / 2));
+// 	// wall3.material = material();
+// 	// wall3.material.color = (t_tuple){0, 0, 1, 0};  // Blue
+// 	// wall3.material.specular = 0;
+// 	// wall3.material.diffuse = 0.9;
+
+// 	// t_plane wall4 = plane();  // 180° (facing center from +Z direction)
+// 	// wall4.trans = multiply_matrix(multiply_matrix(rotation_y(M_PI), translation(0, 0, 2)), rotation_x(M_PI / 2));
+// 	// wall4.material = material();
+// 	// wall4.material.color = (t_tuple){1, 1, 0, 0};  // Yellow
+// 	// wall4.material.specular = 0;
+// 	// wall4.material.diffuse = 0.9;
+
+// 	// t_plane wall5 = plane();  // 240°
+// 	// wall5.trans = multiply_matrix(multiply_matrix(rotation_y(4 * M_PI / 3), translation(0, 0, 2)), rotation_x(M_PI / 2));
+// 	// wall5.material = material();
+// 	// wall5.material.color = (t_tuple){1, 0, 1, 0};  // Magenta
+// 	// wall5.material.specular = 0;
+// 	// wall5.material.diffuse = 0.9;
+
+// 	// t_plane wall6 = plane();  // 300°
+// 	// wall6.trans = multiply_matrix(multiply_matrix(rotation_y(5 * M_PI / 3), translation(0, 0, 2)), rotation_x(M_PI / 2));
+// 	// wall6.material = material();
+// 	// wall6.material.color = (t_tuple){0, 1, 1, 0};  // Cyan
+// 	// wall6.material.specular = 0;
+// 	// wall6.material.diffuse = 0.9;
+
+// 	t_world world = new_world();
+
+// 	// Sphere properties - medium size, embedded in floor
+// 	// const float SPHERE_RADIUS = 0.25;  // Medium spheres
+// 	// const float HALF_EMBEDDED = SPHERE_RADIUS * 0.5;  // Half embedded in floor
+// 	// t_tuple sphere_color = (t_tuple){1, 0.2, 0.2, 0};  // Red spheres
+	
+// 	// Letter 'A' - first letter, reading left to right
+// 	// Left leg (4 spheres going up)
+// 	// t_sphere a1 = sphere();
+// 	// a1.trans = multiply_matrix(translation(-2.2, HALF_EMBEDDED, -1.2), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// a1.material = material();
+// 	// a1.material.color = sphere_color;
+// 	// a1.material.diffuse = 0.7;
+// 	// a1.material.specular = 0.3;
+	
+// 	// t_sphere a2 = sphere();
+// 	// a2.trans = multiply_matrix(translation(-2.2, HALF_EMBEDDED, -0.8), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// a2.material = material();
+// 	// a2.material.color = sphere_color;
+// 	// a2.material.diffuse = 0.7;
+// 	// a2.material.specular = 0.3;
+	
+// 	// t_sphere a3 = sphere();
+// 	// a3.trans = multiply_matrix(translation(-2.2, HALF_EMBEDDED, -0.4), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// a3.material = material();
+// 	// a3.material.color = sphere_color;
+// 	// a3.material.diffuse = 0.7;
+// 	// a3.material.specular = 0.3;
+	
+// 	// t_sphere a4 = sphere();
+// 	// a4.trans = multiply_matrix(translation(-2.2, HALF_EMBEDDED, 0), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// a4.material = material();
+// 	// a4.material.color = sphere_color;
+// 	// a4.material.diffuse = 0.7;
+// 	// a4.material.specular = 0.3;
+	
+// 	// // Top (2 spheres)
+// 	// t_sphere a5 = sphere();
+// 	// a5.trans = multiply_matrix(translation(-2, HALF_EMBEDDED, 0.2), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// a5.material = material();
+// 	// a5.material.color = sphere_color;
+// 	// a5.material.diffuse = 0.7;
+// 	// a5.material.specular = 0.3;
+	
+// 	// t_sphere a6 = sphere();
+// 	// a6.trans = multiply_matrix(translation(-1.8, HALF_EMBEDDED, 0.2), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// a6.material = material();
+// 	// a6.material.color = sphere_color;
+// 	// a6.material.diffuse = 0.7;
+// 	// a6.material.specular = 0.3;
+	
+// 	// // Right leg (4 spheres going down)
+// 	// t_sphere a7 = sphere();
+// 	// a7.trans = multiply_matrix(translation(-1.6, HALF_EMBEDDED, 0), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// a7.material = material();
+// 	// a7.material.color = sphere_color;
+// 	// a7.material.diffuse = 0.7;
+// 	// a7.material.specular = 0.3;
+	
+// 	// t_sphere a8 = sphere();
+// 	// a8.trans = multiply_matrix(translation(-1.6, HALF_EMBEDDED, -0.4), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// a8.material = material();
+// 	// a8.material.color = sphere_color;
+// 	// a8.material.diffuse = 0.7;
+// 	// a8.material.specular = 0.3;
+	
+// 	// t_sphere a9 = sphere();
+// 	// a9.trans = multiply_matrix(translation(-1.6, HALF_EMBEDDED, -0.8), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// a9.material = material();
+// 	// a9.material.color = sphere_color;
+// 	// a9.material.diffuse = 0.7;
+// 	// a9.material.specular = 0.3;
+	
+// 	// t_sphere a10 = sphere();
+// 	// a10.trans = multiply_matrix(translation(-1.6, HALF_EMBEDDED, -1.2), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// a10.material = material();
+// 	// a10.material.color = sphere_color;
+// 	// a10.material.diffuse = 0.7;
+// 	// a10.material.specular = 0.3;
+	
+// 	// // Cross bar (1 sphere)
+// 	// t_sphere a11 = sphere();
+// 	// a11.trans = multiply_matrix(translation(-1.9, HALF_EMBEDDED, -0.6), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// a11.material = material();
+// 	// a11.material.color = sphere_color;
+// 	// a11.material.diffuse = 0.7;
+// 	// a11.material.specular = 0.3;
+	
+// 	// // Letter 'M' - wider and more defined
+// 	// // Left leg (4 spheres)
+// 	// t_sphere m1 = sphere();
+// 	// m1.trans = multiply_matrix(translation(-1.1, HALF_EMBEDDED, -1.2), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// m1.material = material();
+// 	// m1.material.color = sphere_color;
+// 	// m1.material.diffuse = 0.7;
+// 	// m1.material.specular = 0.3;
+	
+// 	// t_sphere m2 = sphere();
+// 	// m2.trans = multiply_matrix(translation(-1.1, HALF_EMBEDDED, -0.8), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// m2.material = material();
+// 	// m2.material.color = sphere_color;
+// 	// m2.material.diffuse = 0.7;
+// 	// m2.material.specular = 0.3;
+	
+// 	// t_sphere m3 = sphere();
+// 	// m3.trans = multiply_matrix(translation(-1.1, HALF_EMBEDDED, -0.4), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// m3.material = material();
+// 	// m3.material.color = sphere_color;
+// 	// m3.material.diffuse = 0.7;
+// 	// m3.material.specular = 0.3;
+	
+// 	// t_sphere m4 = sphere();
+// 	// m4.trans = multiply_matrix(translation(-1.1, HALF_EMBEDDED, 0), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// m4.material = material();
+// 	// m4.material.color = sphere_color;
+// 	// m4.material.diffuse = 0.7;
+// 	// m4.material.specular = 0.3;
+	
+// 	// // Left peak (2 spheres)
+// 	// t_sphere m5 = sphere();
+// 	// m5.trans = multiply_matrix(translation(-0.9, HALF_EMBEDDED, 0.2), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// m5.material = material();
+// 	// m5.material.color = sphere_color;
+// 	// m5.material.diffuse = 0.7;
+// 	// m5.material.specular = 0.3;
+	
+// 	// t_sphere m6 = sphere();
+// 	// m6.trans = multiply_matrix(translation(-0.7, HALF_EMBEDDED, 0), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// m6.material = material();
+// 	// m6.material.color = sphere_color;
+// 	// m6.material.diffuse = 0.7;
+// 	// m6.material.specular = 0.3;
+	
+// 	// // Middle valley (1 sphere)
+// 	// t_sphere m7 = sphere();
+// 	// m7.trans = multiply_matrix(translation(-0.5, HALF_EMBEDDED, -0.4), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// m7.material = material();
+// 	// m7.material.color = sphere_color;
+// 	// m7.material.diffuse = 0.7;
+// 	// m7.material.specular = 0.3;
+	
+// 	// // Right peak (2 spheres)
+// 	// t_sphere m8 = sphere();
+// 	// m8.trans = multiply_matrix(translation(-0.3, HALF_EMBEDDED, 0), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// m8.material = material();
+// 	// m8.material.color = sphere_color;
+// 	// m8.material.diffuse = 0.7;
+// 	// m8.material.specular = 0.3;
+	
+// 	// t_sphere m9 = sphere();
+// 	// m9.trans = multiply_matrix(translation(-0.1, HALF_EMBEDDED, 0.2), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// m9.material = material();
+// 	// m9.material.color = sphere_color;
+// 	// m9.material.diffuse = 0.7;
+// 	// m9.material.specular = 0.3;
+	
+// 	// // Right leg (4 spheres)
+// 	// t_sphere m10 = sphere();
+// 	// m10.trans = multiply_matrix(translation(0.1, HALF_EMBEDDED, 0), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// m10.material = material();
+// 	// m10.material.color = sphere_color;
+// 	// m10.material.diffuse = 0.7;
+// 	// m10.material.specular = 0.3;
+	
+// 	// t_sphere m11 = sphere();
+// 	// m11.trans = multiply_matrix(translation(0.1, HALF_EMBEDDED, -0.4), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// m11.material = material();
+// 	// m11.material.color = sphere_color;
+// 	// m11.material.diffuse = 0.7;
+// 	// m11.material.specular = 0.3;
+	
+// 	// t_sphere m12 = sphere();
+// 	// m12.trans = multiply_matrix(translation(0.1, HALF_EMBEDDED, -0.8), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// m12.material = material();
+// 	// m12.material.color = sphere_color;
+// 	// m12.material.diffuse = 0.7;
+// 	// m12.material.specular = 0.3;
+	
+// 	// t_sphere m13 = sphere();
+// 	// m13.trans = multiply_matrix(translation(0.1, HALF_EMBEDDED, -1.2), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// m13.material = material();
+// 	// m13.material.color = sphere_color;
+// 	// m13.material.diffuse = 0.7;
+// 	// m13.material.specular = 0.3;
+	
+// 	// // Letter 'N' - better diagonal definition
+// 	// // Left leg (4 spheres)
+// 	// t_sphere n1 = sphere();
+// 	// n1.trans = multiply_matrix(translation(0.6, HALF_EMBEDDED, -1.2), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// n1.material = material();
+// 	// n1.material.color = sphere_color;
+// 	// n1.material.diffuse = 0.7;
+// 	// n1.material.specular = 0.3;
+	
+// 	// t_sphere n2 = sphere();
+// 	// n2.trans = multiply_matrix(translation(0.6, HALF_EMBEDDED, -0.8), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// n2.material = material();
+// 	// n2.material.color = sphere_color;
+// 	// n2.material.diffuse = 0.7;
+// 	// n2.material.specular = 0.3;
+	
+// 	// t_sphere n3 = sphere();
+// 	// n3.trans = multiply_matrix(translation(0.6, HALF_EMBEDDED, -0.4), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// n3.material = material();
+// 	// n3.material.color = sphere_color;
+// 	// n3.material.diffuse = 0.7;
+// 	// n3.material.specular = 0.3;
+	
+// 	// t_sphere n4 = sphere();
+// 	// n4.trans = multiply_matrix(translation(0.6, HALF_EMBEDDED, 0), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// n4.material = material();
+// 	// n4.material.color = sphere_color;
+// 	// n4.material.diffuse = 0.7;
+// 	// n4.material.specular = 0.3;
+	
+// 	// // Diagonal (4 spheres for better definition)
+// 	// t_sphere n5 = sphere();
+// 	// n5.trans = multiply_matrix(translation(0.75, HALF_EMBEDDED, -0.2), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// n5.material = material();
+// 	// n5.material.color = sphere_color;
+// 	// n5.material.diffuse = 0.7;
+// 	// n5.material.specular = 0.3;
+	
+// 	// t_sphere n6 = sphere();
+// 	// n6.trans = multiply_matrix(translation(0.9, HALF_EMBEDDED, -0.4), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// n6.material = material();
+// 	// n6.material.color = sphere_color;
+// 	// n6.material.diffuse = 0.7;
+// 	// n6.material.specular = 0.3;
+	
+// 	// t_sphere n7 = sphere();
+// 	// n7.trans = multiply_matrix(translation(1.05, HALF_EMBEDDED, -0.6), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// n7.material = material();
+// 	// n7.material.color = sphere_color;
+// 	// n7.material.diffuse = 0.7;
+// 	// n7.material.specular = 0.3;
+	
+// 	// t_sphere n8 = sphere();
+// 	// n8.trans = multiply_matrix(translation(1.2, HALF_EMBEDDED, -0.8), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// n8.material = material();
+// 	// n8.material.color = sphere_color;
+// 	// n8.material.diffuse = 0.7;
+// 	// n8.material.specular = 0.3;
+	
+// 	// // Right leg (4 spheres)
+// 	// t_sphere n9 = sphere();
+// 	// n9.trans = multiply_matrix(translation(1.35, HALF_EMBEDDED, -1.2), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// n9.material = material();
+// 	// n9.material.color = sphere_color;
+// 	// n9.material.diffuse = 0.7;
+// 	// n9.material.specular = 0.3;
+	
+// 	// t_sphere n10 = sphere();
+// 	// n10.trans = multiply_matrix(translation(1.35, HALF_EMBEDDED, -0.8), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// n10.material = material();
+// 	// n10.material.color = sphere_color;
+// 	// n10.material.diffuse = 0.7;
+// 	// n10.material.specular = 0.3;
+	
+// 	// t_sphere n11 = sphere();
+// 	// n11.trans = multiply_matrix(translation(1.35, HALF_EMBEDDED, -0.4), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// n11.material = material();
+// 	// n11.material.color = sphere_color;
+// 	// n11.material.diffuse = 0.7;
+// 	// n11.material.specular = 0.3;
+	
+// 	// t_sphere n12 = sphere();
+// 	// n12.trans = multiply_matrix(translation(1.35, HALF_EMBEDDED, 0), scaling(SPHERE_RADIUS, SPHERE_RADIUS, SPHERE_RADIUS));
+// 	// n12.material = material();
+// 	// n12.material.color = sphere_color;
+// 	// n12.material.diffuse = 0.7;
+// 	// n12.material.specular = 0.3;
+	
+// 	// // Add all objects to world
+// 	// ft_add_object(&(world.objects), new_object(OBJ_PLANE, (t_shapes)floor));
+	
+// 	// // Add letter A
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)a1));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)a2));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)a3));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)a4));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)a5));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)a6));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)a7));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)a8));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)a9));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)a10));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)a11));
+	
+// 	// // Add letter M
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)m1));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)m2));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)m3));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)m4));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)m5));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)m6));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)m7));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)m8));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)m9));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)m10));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)m11));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)m12));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)m13));
+	
+// 	// // Add letter N
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)n1));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)n2));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)n3));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)n4));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)n5));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)n6));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)n7));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)n8));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)n9));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)n10));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)n11));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)n12));
+
+// 	// Create the floor plane at y=0 (horizontal floor)
+// 	// t_plane floor = plane();
+// 	// floor.trans = identity();  // No transformation needed, plane is already horizontal at y=0
+// 	// floor.material = material();
+// 	// floor.material.color = (t_tuple){1, 1, 1, 0};  // Light gray floor
+// 	// floor.material.specular = 0;
+// 	// floor.material.diffuse = 0.9;
+	
+// 	// Create middle sphere (largest)
+// 	// t_sphere middle = sphere();
+// 	// middle.trans = translation(0, 1, 0);  // Sits on floor (radius 1, center at y=1)
+// 	// middle.material = material();
+// 	// middle.material.color = (t_tuple){0, 0, 1, 0};  // Blue
+// 	// middle.material.diffuse = 0.7;
+// 	// middle.material.specular = 0.3;
+
+// 	// Create right sphere (medium)
+// 	// t_sphere right = sphere();
+// 	// right.trans = multiply_matrix(translation(1.5, 0.5, 0), scaling(0.5, 0.5, 0.5));
+// 	// right.material = material();
+// 	// right.material.color = (t_tuple){0, 1, 0, 0};  // Green
+// 	// right.material.diffuse = 0.7;
+// 	// right.material.specular = 0.3;
+
+// 	// Create left sphere (smallest)
+// 	// t_sphere left = sphere();
+// 	// left.trans = multiply_matrix(translation(-2, 0.33, 0), scaling(0.33, 0.33, 0.33));
+// 	// left.material = material();
+// 	// left.material.color = (t_tuple){1, 0, 0, 0};  // Red
+// 	// left.material.diffuse = 0.7;
+// 	// left.material.specular = 0.3;
+
+// 	// Create the world and add objects
+// 	// ft_add_object(&(world.objects), new_object(OBJ_PLANE, (t_shapes)floor));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)middle));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)right));
+// 	// ft_add_object(&(world.objects), new_object(OBJ_SPHERE, (t_shapes)left));
+
+
+// 	// Add floor to world
+// 	ft_add_object(&(world.objects), new_object(OBJ_PLANE, (t_shapes)floor));
+
+
+// 	// Add two light sources
+// 	// Light from the side (left and above)
+// 	ft_add_light(&(world.lights), new_light((t_tuple){0, 10, 0, 1}, LIGHT_INTENSITY));
+// 	// Light from the front (centered and above)
+// 	// ft_add_light(&(world.lights), new_light((t_tuple){0, 10, -10, 1}, LIGHT_INTENSITY));
+
+// 	// Setup camera - positioned ABOVE looking DOWN at the hexagonal room
+// 	t_camera cam = camera(RENDER_WIDTH, RENDER_HEIGHT, CAMERA_FOV);
+// 	t_tuple from = (t_tuple){0, 10, 0, 1};    // Camera directly above the hexagon
+// 	t_tuple to = (t_tuple){0, 0, 0, 1};      // Look down at the center (floor level)
+// 	t_tuple up = (t_tuple){0, 0, -1, 0};     // Up vector points toward -Z to orient view
+// 	cam.transform = view_transformation(from, to, up);
+	
+// 	// Render the scene
+// 	mlx_image_t *image = render(cam, world);
+// 	mlx_image_to_ppm(image, "output.ppm", 255);
+	
+// 	printf("Scene rendered successfully to output.ppm\n");
+// 	printf("Scene contains:\n");
+// 	printf("  - Floor plane at y=0\n");
+// 	printf("  - Middle sphere (blue, radius 1.0) at (0, 1, 0)\n");
+// 	printf("  - Right sphere (green, radius 0.5) at (2, 0.5, 0)\n");
+// 	printf("  - Left sphere (red, radius 0.33) at (-2, 0.33, 0)\n");
+// 	printf("  - Light source from side at (-10, 10, -10)\n");
+// 	printf("  - Light source from front at (0, 10, -10)\n");
+// 	printf("  - Shadow acne prevention using over_point with EPSILON offset\n");
+	
+// 	return 0;
+// }
 
 // int main ()
 // {

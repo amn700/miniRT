@@ -2,8 +2,11 @@
 #define EXECUTION_H
 
 #ifndef EPSILON
-// # define EPSILON 0.01f
-# define EPSILON 1e-6
+# define EPSILON 0.001f
+#endif
+
+#ifndef PLANE_EPSILON
+# define PLANE_EPSILON 0.1f
 #endif
 
 typedef struct s_screen

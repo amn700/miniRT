@@ -75,6 +75,12 @@ typedef struct s_cylinder
 	float	height;
 	t_matrix trans;
 	t_material material;
+
+	float minimum;
+	float maximum;
+
+	// bool closed;
+	
 }			t_cylinder;
 
 typedef union u_shape
@@ -114,7 +120,7 @@ typedef struct s_inters
 }                       t_inters;
 ///////////////////////////////////////////////
 
-t_tuple plane_normal_at(t_plane pl, t_tuple p);
+t_tuple plane_normal_at(t_plane pl);
 
 // typedef struct s_Color_duo
 // {

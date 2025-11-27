@@ -12,11 +12,17 @@ t_plane plane(void)
     };
 }
 
-t_tuple plane_normal_at(t_plane pl, t_tuple p)
+t_tuple plane_normal_at(t_plane pl)
 {
-    (void)pl;
-    (void)p;
-    return (t_tuple ){0, 1, 0, 0}; // Normal of an infinite plane is constant
+    // Plane normal in object space is always (0, 1, 0)
+    t_tuple object_normal = (t_tuple){0, 1, 0, 0};
+    
+    // Transform the normal using the inverse transpose
+    t_matrix inverse = inverse_matrix(pl.trans);
+    t_tuple world_normal = multiply_matrix_by_tuple(transposing_matrix(inverse), object_normal);
+    world_normal.w = 0; // Ensure it's a vector
+    
+    return normalizing_vector(world_normal);
 }
 
 bool    intersect_plane(t_plane *pl, t_ray ray, t_inters **intersections)
@@ -48,20 +54,13 @@ bool    intersect_plane(t_plane *pl, t_ray ray, t_inters **intersections)
     return true;
 }
 
-bool aio_intersect(t_object *obj, t_ray ray, t_inters **intersections)
-{
-    if (obj->type == OBJ_PLANE)
-    {
-        return intersect_plane(&obj->shape.pl, ray, intersections);
-    }
-    else if (obj->type == OBJ_SPHERE)
-    {
-        return intersect_sphere(&obj->shape.sp, ray, intersections);
-    }
-    else if (obj->type == OBJ_CYLINDER)
-    {
-        // Implement cylinder intersection logic here
-        // return intersect_cylinder(&obj->shape.cy, ray, intersections);
-    }
-    return true;
-}
+// bool aio_intersect(t_object *obj, t_ray ray, t_inters **intersections)
+// {
+//     if (obj->type == OBJ_PLANE)
+//         return intersect_plane(&obj->shape.pl, ray, intersections);
+//     else if (obj->type == OBJ_SPHERE)
+//         return intersect_sphere(&obj->shape.sp, ray, intersections);
+//     else if (obj->type == OBJ_CYLINDER)
+//         return intersect_cylinder(&obj->shape.cy, ray, intersections);
+//     return true;
+// }
