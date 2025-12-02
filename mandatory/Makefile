@@ -6,7 +6,7 @@
 #    By: amn <amn@student.42.fr>                    +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2024/01/01 00:00:00 by amn700            #+#    #+#              #
-#    Updated: 2025/11/23 16:23:01 by amn              ###   ########.fr        #
+#    Updated: 2025/12/01 11:58:23 by amn              ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -54,6 +54,11 @@ SRCS = $(SRC_DIR)/main.c \
 	   $(SRC_DIR)/rendering/image_export.c \
 	   $(SRC_DIR)/computations.c \
 	   $(SRC_DIR)/world_setup.c \
+	   $(SRC_DIR)/parsing/extraction.c \
+	   $(SRC_DIR)/parsing/parsing.c \
+	   $(SRC_DIR)/parsing/split.c \
+	   $(SRC_DIR)/parsing/debug_parsing.c \
+	   $(SRC_DIR)/parsing/apply_ambient.c
 
 # Get Next Line sources
 GNL_SRCS = $(GNL_DIR)/get_next_line.c \

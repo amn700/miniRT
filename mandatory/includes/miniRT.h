@@ -6,7 +6,7 @@
 /*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/01/01 00:00:00 by amn700            #+#    #+#             */
-/*   Updated: 2025/11/18 19:35:14 by amn              ###   ########.fr       */
+/*   Updated: 2025/12/01 19:47:00 by amn              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,5 +27,9 @@
 # include "execution.h"
 
 # define M_PI		3.14159265358979323846
+
+// Debug functions
+void	debug_world_state(t_world world, t_camera cam);
+void	print_matrix(const char *label, t_matrix m);
 
 #endif

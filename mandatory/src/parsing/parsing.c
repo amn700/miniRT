@@ -6,7 +6,7 @@
 /*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/01/01 00:00:00 by amn700            #+#    #+#             */
-/*   Updated: 2025/11/27 00:12:35 by amn              ###   ########.fr       */
+/*   Updated: 2025/12/02 21:05:44 by amn              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,29 +35,23 @@ in a strict order
 void	errors_map(int code)
 {
 	if (code == 1)
-		printf("Error:\nwrong file extension. needed (*.rt)\n");
+		printf("Error:\twrong file extension. needed (*.rt)\n");
 	if (code == 2)
-		printf("Error:\nfile not found or could not be opened\n");
+		printf("Error:\tfile not found or could not be opened\n");
+	if (code == 3)
+		printf("Error:\tinvalid or incomplete scene description\n");
 }
 
 bool	check_extension(char *file)
 {
 	int	i;
-	int	last_dot;
 
 	i = 0;
-	last_dot = -1;
 	while (file[i])
-	{
-		if (file[i] == '.')
-			last_dot = i;
 		i++;
-	}
-	if (last_dot == -1)
+	if (i < 3 || ft_strncmp(&file[i - 3], ".rt", 3) != 0)
 		return (false);
-	if (ft_strncmp(&file[last_dot + 1], "rt", 2) == 0 && file[last_dot + 3] == '\0')
-		return (true);
-	return (false);
+	return (true);
 }
 
 bool	complete_parsing(char *file, t_data *data)
@@ -66,5 +60,22 @@ bool	complete_parsing(char *file, t_data *data)
 		return (errors_map(1), false);
 	if (!extract_data(file, data))
 		return (false);
+	apply_ambient_to_objects(data);
+	// check_parsed_data(data);
 	return (true);
 }
+
+// int main(int argc, char **argv)
+// {
+// 	t_data	data;
+
+// 	if (argc != 2)
+// 	{
+// 		printf("Error:\nwrong number of arguments. usage: ./miniRT <scene.rt>\n");
+// 		return (1);
+// 	}
+// 	if (!complete_parsing(argv[1], &data))
+// 		return (1);
+// 	// Further processing with parsed data...
+// 	return (0);
+// }

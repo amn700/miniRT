@@ -13,6 +13,7 @@ t_world new_world(void)
 
 	world.objects = NULL;
 	world.lights = NULL;
+	world.ambient_color = (t_tuple){1, 1, 1, 0};  // Default white ambient
 	return world;
 }
 

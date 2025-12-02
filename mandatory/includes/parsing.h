@@ -50,7 +50,6 @@ typedef struct s_material
     float           shininess;
 }			t_material;
 
-t_material material(void);
 typedef struct s_sphere
 {
 	t_tuple	center;
@@ -80,7 +79,6 @@ typedef struct s_cylinder
 	float maximum;
 
 	// bool closed;
-	
 }			t_cylinder;
 
 typedef union u_shape
@@ -109,6 +107,7 @@ typedef struct s_light
 {
 	t_tuple			origin;
 	t_tuple			color;
+	float			brightness;
 	struct s_light	*next;
 }			t_light;
 
@@ -119,8 +118,14 @@ typedef struct s_inters
     struct s_inters     *next;
 }                       t_inters;
 ///////////////////////////////////////////////
+t_plane		plane(void);
+t_cylinder	cylinder(void);
+char		**ft_split_rt(char const *s, char *charset);
+t_tuple		plane_normal_at(t_plane pl);
+void	ft_add_object(t_object **lst, t_object *new);
+void	ft_add_light(t_light **lst, t_light *new);
+void	errors_map(int code);
 
-t_tuple plane_normal_at(t_plane pl);
 
 // typedef struct s_Color_duo
 // {
@@ -179,6 +184,47 @@ t_tuple plane_normal_at(t_plane pl);
 // 	// mlx_t			*ptr;
 // 	// mlx_image_t		*img;
 // }   				t_data;
+
+typedef struct s_Ambient_light
+{
+	float	l_ratio;
+	t_tuple	color;
+}			t_Ambient_light;
+
+
+typedef struct s_camera
+{
+	double		pixel_size;
+	double 		h_view;
+	double 		v_view;
+	double		fov;
+	t_matrix	transform;
+
+	double		half_width;
+	double		half_height;
+
+	t_tuple		from;
+	t_tuple		to;
+	t_tuple		up;
+}			t_camera;
+
+
+typedef struct s_data
+{
+	t_Ambient_light	ambl;
+	t_camera		cam;
+	t_light			*light;
+	t_object		*object;
+
+
+	mlx_t			*ptr;
+	mlx_image_t		*img;
+}   				t_data;
+
+bool	extract_data(char *file, t_data *data);
+void	check_parsed_data(t_data *data);
+bool	complete_parsing(char *file, t_data *data);
+void	apply_ambient_to_objects(t_data *data);
 
 #endif
 

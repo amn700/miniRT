@@ -1,14 +1,15 @@
 #include "../includes/miniRT.h"
-
-void	ft_add_object(t_object **lst, t_object *new);
-void	ft_add_light(t_light **lst, t_light *new);
-t_world new_world(void);
-t_inters *intersect_world(t_world world, t_ray ray);
+#include "../includes/parsing.h"
 
 // t_cylinder cylinder(void);
-
+t_plane plane(void);
+t_cylinder cylinder(void);
+void	ft_add_intersection(t_inters **lst, t_inters *new);
+t_inters	*new_intersection(float t, t_object *obj);
 bool    intersect_cylinder(t_cylinder *cyl, t_ray ray, t_inters **intersections);
 t_tuple cylinder_normal_at(t_cylinder cyl, t_tuple point);
+
+
 bool  is_shadowed(t_world world, t_tuple point, t_light *light)
 {
 	t_tuple v = substract_tuple(light->origin, point);
@@ -46,12 +47,12 @@ t_tuple shade_hit(t_world world, t_comps *comp)
 		// Use over_point to avoid shadow acne
 		t_tuple light_contribution;
 		if (comp->obj->type == OBJ_SPHERE)
-			 light_contribution = lighting(comp->obj->shape.sp.material, *light, comp->point, comp->eyev, comp->normalv, in_shadow);
+			 light_contribution = lighting(comp->obj->shape.sp.material, *light, comp->point, comp->eyev, comp->normalv, in_shadow, world.ambient_color);
 		else if (comp->obj->type == OBJ_PLANE)
-			 light_contribution = lighting(comp->obj->shape.pl.material, *light, comp->point, comp->eyev, comp->normalv, in_shadow); 
+			 light_contribution = lighting(comp->obj->shape.pl.material, *light, comp->point, comp->eyev, comp->normalv, in_shadow, world.ambient_color); 
 		else if (comp->obj->type == OBJ_CYLINDER)
 		{
-			light_contribution = lighting(comp->obj->shape.cy.material, *light, comp->point, comp->eyev, comp->normalv, in_shadow);
+			light_contribution = lighting(comp->obj->shape.cy.material, *light, comp->point, comp->eyev, comp->normalv, in_shadow, world.ambient_color);
 		}
 		final_color = add_tuple(final_color, light_contribution);
 		light = light->next;
@@ -107,11 +108,6 @@ t_tuple color_at(t_world world, t_ray ray)
 	return color;
 }
 
-
-
-t_object *new_object(t_obj_type type, t_shapes shape);
-t_light *new_light(t_tuple point, t_tuple color);
-
 t_matrix orientation(t_tuple left, t_tuple true_up, t_tuple forward)
 {
 	t_matrix ort;
@@ -148,17 +144,7 @@ t_matrix view_transformation(t_tuple from, t_tuple to, t_tuple up)
 	return (multiply_matrix(orient, translation(-from.x, -from.y, -from.z)));
 }
 
-typedef struct s_camera
-{
-	double		pixel_size;
-	double 		h_view;
-	double 		v_view;
-	double		fov;
-	t_matrix	transform;
 
-	double		half_width;
-	double		half_height;
-}			t_camera;
 
 t_camera	camera(double hsize, double vsize, double field_of_view)
 {
@@ -206,14 +192,41 @@ t_ray	ray_for_pixel(t_camera cam, double px, double py)
 	return (t_ray){origin, direction};
 }
 
-mlx_image_t *render(t_camera cam, t_world world)
+void print_progress_bar(int current, int total, int bar_width)
 {
-	mlx_t *mlx = mlx_init((int)cam.h_view, (int)cam.v_view, "miniRT", false);
+	float progress = (float)current / total;
+	int pos = bar_width * progress;
+	
+	printf("\r[");
+	for (int i = 0; i < bar_width; i++)
+	{
+		if (i < pos)
+			printf("█");
+		else if (i == pos)
+			printf(">");
+		else
+			printf(" ");
+	}
+	printf("] %d%%", (int)(progress * 100));
+	fflush(stdout);
+	if (current == total)
+		printf("\n");
+}
+
+mlx_image_t *render(mlx_t *mlx, t_camera cam, t_world world)
+{
 	if (!mlx)
 		return NULL;
 	mlx_image_t *img = mlx_new_image(mlx, (int)cam.h_view, (int)cam.v_view);
 	if (!img)
 		return NULL;
+	
+	int total_pixels = (int)cam.h_view * (int)cam.v_view;
+	int pixels_rendered = 0;
+	int last_percent = -1;
+	
+	printf("\n🎨 Rendering %dx%d scene...\n", (int)cam.h_view, (int)cam.v_view);
+	
 	int i = 0;
 	int j = 0;
 	while (j < (int)cam.v_view)
@@ -228,83 +241,164 @@ mlx_image_t *render(t_camera cam, t_world world)
 			uint8_t g = (uint8_t)(fmin(color.y, 1.0) * 255);
 			uint8_t b = (uint8_t)(fmin(color.z, 1.0) * 255);
 			uint32_t pixel_color = (r << 24) | (g << 16) | (b << 8) | 0xFF;
-			// printf("Pixel (%d, %d): Color R:%d G:%d B:%d\n", i, j, r, g, b);
 			mlx_put_pixel(img, i, j, pixel_color);
+			
+			pixels_rendered++;
+			int current_percent = (pixels_rendered * 100) / total_pixels;
+			if (current_percent != last_percent)
+			{
+				print_progress_bar(pixels_rendered, total_pixels, 50);
+				last_percent = current_percent;
+			}
+			
 			i++;
 		}
 		j++;
 	}
+	printf("✅ Rendering complete!\n\n");
 	return img;
 }
 
-t_plane plane(void);
-t_cylinder cylinder(void);
-void	ft_add_intersection(t_inters **lst, t_inters *new);
-t_inters	*new_intersection(float t, t_object *obj);
-int main ()
+void ll(mlx_key_data_t keydata, void *param)
 {
-	t_world world = new_world();
-	
-	t_plane floor = plane();
-	floor.trans = identity();  // Plane at y=0 by default
-	floor.material = material();
-	floor.material.color = (t_tuple){1, 1, 1, 0};  // Light gray
-	floor.material.specular = 0;
-	floor.material.diffuse = 0.9;
-	
-	t_cylinder cyl = cylinder();
-	cyl.trans = multiply_matrix(translation(0, 1, 0), multiply_matrix(rotation_z(M_PI / 2), scaling(1, 2, 1)));
-	cyl.material = material();
-	cyl.material.color = (t_tuple){1, 0, 0, 0};
-	cyl.material.specular = 0.5;
-	cyl.material.diffuse = 0.7;
-	cyl.minimum = 0;
-	cyl.maximum = 0.5;
-	t_cylinder cyl1 = cylinder();
-	cyl1.trans = multiply_matrix(translation(0, 1, 0), multiply_matrix(rotation_z(M_PI / 2), scaling(1, 2, 1)));
-	cyl1.material = material();
-	cyl1.material.color = (t_tuple){0, 0, 1, 0};
-	cyl1.material.specular = 0.5;
-	cyl1.material.diffuse = 0.7;
-	cyl1.minimum = -0.5;
-	cyl1.maximum = 0;
+	t_data *data;
 
-	t_sphere sp = sphere();
-	sp.material = material();
-	sp.trans  = multiply_matrix(translation(-1, 1, 0), scaling(1, 1, 1));
-	sp.material.specular = 0.5;
-	sp.material.diffuse = 0.7;
-	sp.material.color = (t_tuple){1,0,0,0};
-	t_sphere sp1 = sphere();
-	sp1.material = material();
-	sp1.trans  = multiply_matrix(translation(1, 1, 0), scaling(1, 1, 1));
-	sp1.material.specular = 0.5;
-	sp1.material.diffuse = 0.7;
-	sp1.material.color = (t_tuple){0,0,1,0};
-
-	t_object *sp_obj = new_object(OBJ_SPHERE, (t_shapes){.sp = sp});
-	t_object *sp1_obj = new_object(OBJ_SPHERE, (t_shapes){.sp = sp1});
-	t_object *floor_obj = new_object(OBJ_PLANE, (t_shapes){.pl = floor});
-	t_object *cyl_obj = new_object(OBJ_CYLINDER, (t_shapes){.cy = cyl});
-	t_object *cyl1_obj = new_object(OBJ_CYLINDER, (t_shapes){.cy = cyl1});
-	
-	ft_add_object(&world.objects, floor_obj);
-	ft_add_object(&world.objects, cyl_obj);
-	ft_add_object(&world.objects, cyl1_obj);
-	ft_add_object(&world.objects, sp_obj);
-	ft_add_object(&world.objects, sp1_obj);
-	
-	t_light *light = new_light((t_tuple){-10, 10, -10, 1}, (t_tuple){1, 1, 1, 0});
-	ft_add_light(&world.lights, light);
-	t_camera cam = camera(1920	, 1080, M_PI / 3);
-	cam.transform = view_transformation((t_tuple){0, 1.5, -
-		5, 1}, (t_tuple){0, 1, 0, 1}, (t_tuple){0, 1, 0, 0});
-		
-		mlx_image_t *image = render(cam, world);
-		mlx_image_to_ppm(image, "output.ppm", 255);
-		// mlx_loop(mlx);
-	return 0;
+	data = (t_data *)param;
+	if (keydata.action == MLX_PRESS)
+	{
+		if (keydata.key == MLX_KEY_T)
+		{
+			mlx_image_to_ppm(data->img, "output.ppm", 255);
+		}
+	}
 }
+
+int main (int argc, char **argv)
+{
+	t_data data = {0};
+	t_world world;
+	t_camera cam;
+	
+	// If a scene file is provided, parse it and use it
+	if (argc == 2)
+	{
+		if (!complete_parsing(argv[1], &data))
+			return (1);
+		printf("\n✅ Parsing completed successfully!\n");
+		// Validate the parsed data
+		// check_parsed_data(&data);
+		
+		// Use parsed data to build the world
+		world = new_world();
+		world.objects = data.object;
+		world.lights = data.light;
+		world.ambient_color = data.ambl.color;
+		
+		// Setup camera from parsed data
+		cam = camera(1920, 1080, data.cam.fov * M_PI / 180.0);
+		cam.transform = view_transformation(data.cam.from, data.cam.to, data.cam.up);
+		
+		// Debug world state and transformations
+		// debug_world_state(world, cam);
+		
+		printf("\nRendering scene from file...\n");
+		
+		// Initialize MLX
+		data.ptr = mlx_init((int)cam.h_view, (int)cam.v_view, "miniRT", false);
+		if (!data.ptr)
+		{
+			printf("❌ Failed to initialize MLX\n");
+			return (1);
+		}
+		
+		data.img = render(data.ptr, cam, world);
+		if (!data.img)
+		{
+			printf("❌ Failed to create image\n");
+			mlx_terminate(data.ptr);
+			return (1);
+		}
+
+		mlx_image_to_window(data.ptr, data.img, 0, 0);
+		mlx_key_hook(data.ptr, ll, &data);
+		printf("✅ Scene rendered. Press 'T' to save to output.ppm\n");
+		mlx_loop(data.ptr);
+		return (0);
+	}
+	
+	printf("❌ Usage: %s <scene_file.rt>\n", argv[0]);
+	return (1);
+}
+
+
+
+	// // Default hardcoded scene if no file provided
+	// printf("No scene file provided, using default scene...\n");
+	// world = new_world();
+	// world.ambient_color = (t_tuple){1, 1, 1, 0};  // White ambient light
+	
+	// t_plane floor = plane();
+	// floor.trans = identity();  // Plane at y = 0 by default
+	// floor.material = material();
+	// floor.material.color = (t_tuple){1, 1, 1, 0};  // Light gray
+	// floor.material.specular = 0;
+	// floor.material.diffuse = 0.9;
+	
+	// t_cylinder cyl = cylinder();
+	// cyl.trans = multiply_matrix(translation(0, 1, 0), multiply_matrix(rotation_z(M_PI / 2), scaling(1, 2, 1)));
+	// cyl.material = material();
+	// cyl.material.color = (t_tuple){1, 0, 0, 0};
+	// cyl.material.specular = 0.5;
+	// cyl.material.diffuse = 0.7;
+	// cyl.minimum = 0;
+	// cyl.maximum = 0.5;
+	
+	// t_cylinder cyl1 = cylinder();
+	// cyl1.trans = multiply_matrix(translation(0, 1, 0), multiply_matrix(rotation_z(M_PI / 2), scaling(1, 2, 1)));
+	// cyl1.material = material();
+	// cyl1.material.color = (t_tuple){0, 0, 1, 0};
+	// cyl1.material.specular = 0.5;
+	// cyl1.material.diffuse = 0.7;
+	// cyl1.minimum = -0.5;
+	// cyl1.maximum = 0;
+
+	// t_sphere sp = sphere();
+	// sp.material = material();
+	// sp.trans  = multiply_matrix(translation(-1, 1, 0), scaling(1, 1, 1));
+	// sp.material.specular = 0.5;
+	// sp.material.diffuse = 0.7;
+	// sp.material.color = (t_tuple){1,0,0,0};
+
+	// t_sphere sp1 = sphere();
+	// sp1.material = material();
+	// sp1.trans  = multiply_matrix(translation(1, 1, 0), scaling(1, 1, 1));
+	// sp1.material.specular = 0.5;
+	// sp1.material.diffuse = 0.7;
+	// sp1.material.color = (t_tuple){0,0,1,0};
+
+	// t_object *sp_obj = new_object(OBJ_SPHERE, (t_shapes){.sp = sp});
+	// t_object *sp1_obj = new_object(OBJ_SPHERE, (t_shapes){.sp = sp1});
+	// t_object *floor_obj = new_object(OBJ_PLANE, (t_shapes){.pl = floor});
+	// t_object *cyl_obj = new_object(OBJ_CYLINDER, (t_shapes){.cy = cyl});
+	// t_object *cyl1_obj = new_object(OBJ_CYLINDER, (t_shapes){.cy = cyl1});
+
+	// ft_add_object(&world.objects, floor_obj);
+	// ft_add_object(&world.objects, cyl_obj);
+	// ft_add_object(&world.objects, cyl1_obj);
+	// ft_add_object(&world.objects, sp_obj);
+	// ft_add_object(&world.objects, sp1_obj);
+	
+	// t_light *light = new_light((t_tuple){-10, 10, -10, 1}, (t_tuple){1, 1, 1, 0});
+	// ft_add_light(&world.lights, light);
+	// t_camera cam = camera(1920	, 1080, M_PI / 3);
+	// cam.transform = view_transformation((t_tuple){0, 1.5, -
+	// 	5, 1}, (t_tuple){0, 1, 0, 1}, (t_tuple){0, 1, 0, 0});
+		
+	// 	mlx_image_t *image = render(cam, world);
+	// 	mlx_image_to_ppm(image, "output.ppm", 255);
+	// 	// mlx_loop(mlx);
+	// return 0;
+
 
 // int main ()
 // {

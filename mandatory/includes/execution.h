@@ -30,10 +30,14 @@ typedef struct s_computations
 typedef struct s_world
 {
 	t_object    *objects;
-	t_light     *lights; 
+	t_light     *lights;
+	t_tuple     ambient_color;
 }   t_world;
 
-
+t_world new_world(void);
+t_inters *intersect_world(t_world world, t_ray ray);
+t_object *new_object(t_obj_type type, t_shapes shape);
+t_light *new_light(t_tuple point, t_tuple color);
 t_comps	*prepare_computations(t_inters *intersection, t_ray ray);
 // void	draw_line(t_screen one, t_screen two, mlx_image_t *img, int color);
 
@@ -51,7 +55,7 @@ t_tuple	vecs_cross_product(t_tuple va, t_tuple vb);
 t_tuple Hadamard_product(t_tuple a, t_tuple b);
 float	vector_magnitude(t_tuple v);
 t_tuple reflect(t_tuple in, t_tuple normal);
-t_tuple lighting(t_material material, t_light light, t_tuple position, t_tuple eyev, t_tuple normalv, bool in_shadow);
+t_tuple lighting(t_material material, t_light light, t_tuple position, t_tuple eyev, t_tuple normalv, bool in_shadow, t_tuple ambient_color);
 t_light point_light(t_tuple position, t_tuple intensity);
 t_matrix identity(void);
 t_matrix translation(float x, float y, float z);
