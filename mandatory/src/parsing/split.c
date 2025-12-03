@@ -14,7 +14,7 @@ static char	*ft_strchr_local(const char *s, int c)
 	return (NULL);
 }
 
-static void	free_matrix(char **matrix, int i)
+static void	free_split_matrix(char **matrix, int i)
 {
 	while (i >= 0)
 		free(matrix[i--]);
@@ -76,7 +76,7 @@ static int	populate(char **matrix, char *str, char *charset)
 			matrix[i] = ft_addstr(str, charset);
 			if (!matrix[i])
 			{
-				free_matrix(matrix, i - 1);
+				free_split_matrix(matrix, i - 1);
 				return (0);
 			}
 			i++;

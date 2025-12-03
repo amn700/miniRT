@@ -6,7 +6,7 @@
 /*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/15 18:16:40 by mohchaib          #+#    #+#             */
-/*   Updated: 2025/11/06 04:09:03 by amn              ###   ########.fr       */
+/*   Updated: 2025/12/02 22:48:42 by amn              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,7 +46,7 @@ t_tuple	vecs_cross_product(t_tuple va, t_tuple vb)
 	return (t_tuple) {(va.y * vb.z) - (va.z * vb.y) , (va.z * vb.x) - (va.x * vb.z), (va.x * vb.y) - (va.y * vb.x), 0};
 }
 
-t_tuple Hadamard_product(t_tuple a, t_tuple b)
+t_tuple hadamard_product(t_tuple a, t_tuple b)
 {
     return (t_tuple){a.x * b.x, a.y * b.y, a.z * b.z, 0};
 }

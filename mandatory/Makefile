@@ -6,7 +6,7 @@
 #    By: amn <amn@student.42.fr>                    +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2024/01/01 00:00:00 by amn700            #+#    #+#              #
-#    Updated: 2025/12/01 11:58:23 by amn              ###   ########.fr        #
+#    Updated: 2025/12/02 23:32:00 by amn              ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -15,7 +15,8 @@ NAME = miniRT
 #cc shot.c ../MLX42/build/libmlx42.a -lm -ldl -lglfw -pthread -lX11 -lGL -lrt -lXrandr -lXinerama -lXcursor -lXi -lXxf86vm
 # Compiler and flags
 CC = gcc
-CFLAGS = -Wall -Wextra -Werror -g 
+CFLAGS = -Wall -Wextra -Werror -g #-fsanitize=address
+# Math library flag
 MATH_FLAGS = -lm
 # Linux MLX42 flags (do not repeat the static archive name here — it's in $(MLX42))
 MLX_FLAGS = -ldl -lglfw -pthread -lX11 -lGL -lrt -lXrandr -lXinerama -lXcursor -lXi -lXxf86vm
@@ -36,29 +37,50 @@ INCLUDES = -I$(INC_DIR) \
 
 # Source files
 SRCS = $(SRC_DIR)/main.c \
-	   $(SRC_DIR)/geometry/cylinder.c \
+	   $(SRC_DIR)/core/camera.c \
+	   $(SRC_DIR)/core/ray_casting.c \
+	   $(SRC_DIR)/core/shading.c \
+	   $(SRC_DIR)/core/view_transform.c \
+	   $(SRC_DIR)/core/world.c \
+	   $(SRC_DIR)/core/computations.c \
+	   $(SRC_DIR)/core/intersections.c \
+	   $(SRC_DIR)/math/tuple_basic.c \
+	   $(SRC_DIR)/math/tuple_arithmetic.c \
+	   $(SRC_DIR)/math/vector_basic.c \
+	   $(SRC_DIR)/math/vector_advanced.c \
+	   $(SRC_DIR)/math/matrix_basic.c \
+	   $(SRC_DIR)/math/matrix_multiply.c \
+	   $(SRC_DIR)/math/matrix_submatrix.c \
+	   $(SRC_DIR)/math/matrix_determinant.c \
+	   $(SRC_DIR)/math/matrix_inverse.c \
+	   $(SRC_DIR)/math/transformations_basic.c \
+	   $(SRC_DIR)/math/transformations_rotation.c \
+	   $(SRC_DIR)/math/transformations_shearing.c \
+	   $(SRC_DIR)/geometry/sphere.c \
+	   $(SRC_DIR)/geometry/sphere_intersect.c \
 	   $(SRC_DIR)/geometry/plane.c \
-	   $(SRC_DIR)/math/tuple_operations.c \
-	   $(SRC_DIR)/math/vector_operations.c \
-	   $(SRC_DIR)/math/matrix_operations.c \
-	   $(SRC_DIR)/math/transformations.c \
-	   $(SRC_DIR)/math/vector_reflection.c \
-	   $(SRC_DIR)/geometry/rays.c \
-	   $(SRC_DIR)/geometry/normals.c \
-	   $(SRC_DIR)/lighting/light_and_shades.c \
+	   $(SRC_DIR)/geometry/cylinder_base.c \
+	   $(SRC_DIR)/geometry/cylinder_intersect.c \
+	   $(SRC_DIR)/geometry/ray_utils.c \
+	   $(SRC_DIR)/geometry/intersections_utils.c \
 	   $(SRC_DIR)/lighting/phong_lighting.c \
-	   $(SRC_DIR)/rendering/execution.c \
-	   $(SRC_DIR)/rendering/dda.c \
+	   $(SRC_DIR)/lighting/light_and_shades.c \
+	   $(SRC_DIR)/rendering/render.c \
+	   $(SRC_DIR)/rendering/image_export.c \
 	   $(SRC_DIR)/rendering/color_conversion.c \
 	   $(SRC_DIR)/rendering/coordinate_conversion.c \
-	   $(SRC_DIR)/rendering/image_export.c \
-	   $(SRC_DIR)/computations.c \
-	   $(SRC_DIR)/world_setup.c \
-	   $(SRC_DIR)/parsing/extraction.c \
 	   $(SRC_DIR)/parsing/parsing.c \
+	   $(SRC_DIR)/parsing/validators.c \
+	   $(SRC_DIR)/parsing/field_parsers.c \
+	   $(SRC_DIR)/parsing/ambient_camera_extract.c \
+	   $(SRC_DIR)/parsing/light_extract.c \
+	   $(SRC_DIR)/parsing/sphere_extract.c \
+	   $(SRC_DIR)/parsing/plane_extract.c \
+	   $(SRC_DIR)/parsing/cylinder_extract.c \
+	   $(SRC_DIR)/parsing/scene_extractors.c \
 	   $(SRC_DIR)/parsing/split.c \
-	   $(SRC_DIR)/parsing/debug_parsing.c \
-	   $(SRC_DIR)/parsing/apply_ambient.c
+	   $(SRC_DIR)/parsing/apply_ambient.c \
+	   $(SRC_DIR)/parsing/debug_parsing.c
 
 # Get Next Line sources
 GNL_SRCS = $(GNL_DIR)/get_next_line.c \
@@ -86,6 +108,7 @@ all: $(LIBFT) $(NAME)
 # Create object directory structure
 $(OBJ_DIR):
 	@mkdir -p $(OBJ_DIR)
+	@mkdir -p $(OBJ_DIR)/core
 	@mkdir -p $(OBJ_DIR)/parsing
 	@mkdir -p $(OBJ_DIR)/math
 	@mkdir -p $(OBJ_DIR)/geometry

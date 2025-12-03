@@ -8,7 +8,7 @@ t_light point_light(t_tuple point, t_tuple color)
 t_tuple lighting(t_material material, t_light light, t_tuple position, t_tuple eyev, t_tuple normalv, bool in_shadow, t_tuple ambient_color)
 {
     // Ambient is independent of light source - only uses material color and ambient color
-    t_tuple ambient = Hadamard_product(tuple_scalar_mult(material.color, material.ambient), ambient_color);
+    t_tuple ambient = hadamard_product(tuple_scalar_mult(material.color, material.ambient), ambient_color);
     
     // If in shadow, return only ambient lighting
     if (in_shadow)
@@ -18,7 +18,7 @@ t_tuple lighting(t_material material, t_light light, t_tuple position, t_tuple e
     }
     
     // For diffuse and specular, we use effective_color (material * light color)
-    t_tuple effective_color = Hadamard_product(material.color , light.color);
+    t_tuple effective_color = hadamard_product(material.color , light.color);
     t_tuple lightv = normalizing_vector(substract_tuple(light.origin, position));
     
     float ldn = vecs_dot_product(lightv, normalv);

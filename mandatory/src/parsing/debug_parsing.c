@@ -6,7 +6,7 @@
 /*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/01 00:00:00 by amn               #+#    #+#             */
-/*   Updated: 2025/12/01 19:47:00 by amn              ###   ########.fr       */
+/*   Updated: 2025/12/02 22:48:42 by amn              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,7 +23,7 @@ static void	print_color(const char *label, t_tuple color)
 		color.x * 255, color.y * 255, color.z * 255);
 }
 
-static void	check_ambient_light(t_Ambient_light ambl)
+static void	check_ambient_light(t_ambient_light ambl)
 {
 	printf("\n=== AMBIENT LIGHT ===\n");
 	printf("Lighting ratio: %.2f", ambl.l_ratio);
