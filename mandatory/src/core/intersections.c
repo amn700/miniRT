@@ -6,7 +6,7 @@
 /*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/02 00:00:00 by amn               #+#    #+#             */
-/*   Updated: 2025/12/02 22:48:42 by amn              ###   ########.fr       */
+/*   Updated: 2025/12/03 06:11:17 by amn              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,24 +27,83 @@ t_inters	*intersect_world(t_world world, t_ray ray)
 			transformed_ray = transform_ray(ray, \
 				inverse_matrix(obj->shape.sp.trans));
 			intersect_sphere(&obj->shape.sp, transformed_ray, \
-				&all_intersections);
+				&all_intersections, obj);
 		}
 		else if (obj->type == OBJ_PLANE)
 		{
 			transformed_ray = transform_ray(ray, \
 				inverse_matrix(obj->shape.pl.trans));
 			intersect_plane(&obj->shape.pl, transformed_ray, \
-				&all_intersections);
+				&all_intersections, obj);
 		}
 		else if (obj->type == OBJ_CYLINDER)
 		{
 			transformed_ray = transform_ray(ray, \
 				inverse_matrix(obj->shape.cy.trans));
 			intersect_cylinder(&obj->shape.cy, transformed_ray, \
-				&all_intersections);
+				&all_intersections, obj);
 		}
 		obj = obj->next;
 	}
 	sort_intersections(&all_intersections);
 	return (all_intersections);
+}
+
+bool	intersect_world_shadow(t_world world, t_ray ray, float max_distance)
+{
+	t_object	*obj;
+	t_inters	*intersections;
+	t_inters	*current;
+	t_inters	*temp;
+	t_ray		transformed_ray;
+
+	obj = world.objects;
+	intersections = NULL;
+	while (obj)
+	{
+		if (obj->type == OBJ_SPHERE)
+		{
+			transformed_ray = transform_ray(ray, \
+				inverse_matrix(obj->shape.sp.trans));
+			intersect_sphere(&obj->shape.sp, transformed_ray, \
+				&intersections, obj);
+		}
+		else if (obj->type == OBJ_PLANE)
+		{
+			transformed_ray = transform_ray(ray, \
+				inverse_matrix(obj->shape.pl.trans));
+			intersect_plane(&obj->shape.pl, transformed_ray, \
+				&intersections, obj);
+		}
+		else if (obj->type == OBJ_CYLINDER)
+		{
+			transformed_ray = transform_ray(ray, \
+				inverse_matrix(obj->shape.cy.trans));
+			intersect_cylinder(&obj->shape.cy, transformed_ray, \
+				&intersections, obj);
+		}
+		current = intersections;
+		while (current)
+		{
+			if (current->t >= 0 && current->t < max_distance)
+			{
+				while (intersections)
+				{
+					temp = intersections->next;
+					free(intersections);
+					intersections = temp;
+				}
+				return (true);
+			}
+			current = current->next;
+		}
+		obj = obj->next;
+	}
+	while (intersections)
+	{
+		temp = intersections->next;
+		free(intersections);
+		intersections = temp;
+	}
+	return (false);
 }

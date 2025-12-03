@@ -6,7 +6,7 @@
 /*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/02 00:00:00 by amn               #+#    #+#             */
-/*   Updated: 2025/12/03 05:42:54 by amn              ###   ########.fr       */
+/*   Updated: 2025/12/03 06:16:26 by amn              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,8 +20,10 @@
 	if (keydata.action == MLX_PRESS && keydata.key == MLX_KEY_T)
 		mlx_image_to_ppm(data->img, "output.ppm", 255);
 	if (keydata.action == MLX_PRESS && keydata.key == MLX_KEY_ESCAPE)
-		exit(1);
-	
+	{
+		mlx_close_window(data->ptr);
+		exit(0);
+	}
 }
 
  int	initialize_mlx(t_data *data, t_camera cam)

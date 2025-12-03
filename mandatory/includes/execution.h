@@ -81,7 +81,8 @@ t_tuple 	sphere_normal_at(t_sphere sp, t_tuple p);
 t_material material(void);
 t_sphere	sphere(void);
 float	hit(t_inters *list);
-bool        intersect_sphere(t_sphere *sp, t_ray ray, t_inters **intersections);
+bool        intersect_sphere(t_sphere *sp, t_ray ray, t_inters **intersections, \
+			t_object *obj);
 bool	mlx_image_to_ppm(mlx_image_t *img, char *string, unsigned int range);
 int convert_color(t_tuple c);
 t_tuple point(int pixel_x, int pixel_y, int canvas_width);

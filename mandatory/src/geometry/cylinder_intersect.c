@@ -6,7 +6,7 @@
 /*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/02 00:00:00 by amn               #+#    #+#             */
-/*   Updated: 2025/12/02 22:48:42 by amn              ###   ########.fr       */
+/*   Updated: 2025/12/03 05:48:42 by amn              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,31 +21,22 @@ static void	swap_floats(float *a, float *b)
 	*b = temp;
 }
 
-static bool	add_cylinder_intersection(t_cylinder *cyl, float t, float y, \
+static bool	add_cylinder_intersection(t_object *obj, float t, float y, \
 	t_inters **intersections)
 {
-	t_object	*obj;
 	t_inters	*inters;
 
-	if (y <= cyl->minimum || y >= cyl->maximum)
+	if (y <= obj->shape.cy.minimum || y >= obj->shape.cy.maximum)
 		return (false);
-	obj = malloc(sizeof(t_object));
-	if (!obj)
-		return (false);
-	obj->type = OBJ_CYLINDER;
-	obj->shape.cy = *cyl;
-	obj->next = NULL;
 	inters = new_intersection(t, obj);
 	if (!inters)
-	{
-		free(obj);
 		return (false);
-	}
 	ft_add_intersection(intersections, inters);
 	return (true);
 }
 
-bool	intersect_cylinder(t_cylinder *cyl, t_ray ray, t_inters **intersections)
+bool	intersect_cylinder(t_cylinder *cyl, t_ray ray, t_inters **intersections, \
+		t_object *obj)
 {
 	float	a;
 	float	b;
@@ -54,6 +45,7 @@ bool	intersect_cylinder(t_cylinder *cyl, t_ray ray, t_inters **intersections)
 	float	t[2];
 	float	y[2];
 
+	(void)cyl;
 	a = ray.direction.x * ray.direction.x + ray.direction.z * ray.direction.z;
 	if (fabs(a) < 1e-6)
 		return (true);
@@ -68,7 +60,7 @@ bool	intersect_cylinder(t_cylinder *cyl, t_ray ray, t_inters **intersections)
 		swap_floats(&t[0], &t[1]);
 	y[0] = ray.origin.y + t[0] * ray.direction.y;
 	y[1] = ray.origin.y + t[1] * ray.direction.y;
-	add_cylinder_intersection(cyl, t[0], y[0], intersections);
-	add_cylinder_intersection(cyl, t[1], y[1], intersections);
+	add_cylinder_intersection(obj, t[0], y[0], intersections);
+	add_cylinder_intersection(obj, t[1], y[1], intersections);
 	return (true);
 }

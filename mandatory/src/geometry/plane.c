@@ -25,30 +25,20 @@ t_tuple plane_normal_at(t_plane pl)
     return normalizing_vector(world_normal);
 }
 
-bool    intersect_plane(t_plane *pl, t_ray ray, t_inters **intersections)
+bool    intersect_plane(t_plane *pl, t_ray ray, t_inters **intersections, \
+		t_object *obj)
 {
+    (void)pl;
     // Check if ray is parallel to the plane
     if (fabs(ray.direction.y) < 1e-6)
         return true; // No intersections, ray is parallel
     
     // Calculate intersection t
     float t = -ray.origin.y / ray.direction.y;
-    
-    // Create separate object structure for the intersection to avoid double free
-    t_object *obj = malloc(sizeof(t_object));
-    if (!obj)
-        return false;
-    
-    obj->type = OBJ_PLANE;
-    obj->shape.pl = *pl;  // Copy the plane data
-    obj->next = NULL;
 
     t_inters *new_inters = new_intersection(t, obj);
     if (!new_inters)
-    {
-        free(obj);
         return false;
-    }
     
     ft_add_intersection(intersections, new_inters);
     return true;

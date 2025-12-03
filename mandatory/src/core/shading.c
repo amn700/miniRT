@@ -6,7 +6,7 @@
 /*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/02 00:00:00 by amn               #+#    #+#             */
-/*   Updated: 2025/12/02 22:48:42 by amn              ###   ########.fr       */
+/*   Updated: 2025/12/03 06:11:16 by amn              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,29 +18,12 @@ bool	is_shadowed(t_world world, t_tuple point, t_light *light)
 	float		distance;
 	t_tuple		direction;
 	t_ray		shadow_ray;
-	t_inters	*intersections;
-	float		h;
 
 	v = substract_tuple(light->origin, point);
 	distance = vector_magnitude(v);
 	direction = normalizing_vector(v);
 	shadow_ray = (t_ray){point, direction};
-	intersections = intersect_world(world, shadow_ray);
-	h = hit(intersections);
-	while (intersections)
-	{
-		t_inters	*next;
-
-		next = intersections->next;
-		if (intersections->object)
-			free(intersections->object);
-		free(intersections);
-		intersections = next;
-	}
-	if (h >= 0 && h < distance)
-		return (true);
-	else
-		return (false);
+	return (intersect_world_shadow(world, shadow_ray, distance));
 }
 
 static t_tuple	get_material_contribution(t_comps *comp, t_light *light, \

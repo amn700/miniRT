@@ -6,7 +6,7 @@
 /*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/02 00:00:00 by amn               #+#    #+#             */
-/*   Updated: 2025/12/03 04:32:11 by amn              ###   ########.fr       */
+/*   Updated: 2025/12/03 05:48:42 by amn              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,8 +21,6 @@ static void	cleanup_intersections(t_inters *intersections)
 	while (cur)
 	{
 		tmp = cur->next;
-		if (cur->object)
-			free(cur->object);
 		free(cur);
 		cur = tmp;
 	}
