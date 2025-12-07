@@ -1,19 +1,19 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   parsing_bonus.c                                    :+:      :+:    :+:   */
+/*   execution.c                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: marvin <marvin@student.42.fr>              +#+  +:+       +#+        */
+/*   By: mohchaib <mohchaib@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/01/01 00:00:00 by amn700            #+#    #+#             */
-/*   Updated: 2025/09/14 21:08:04 by marvin           ###   ########.fr       */
+/*   Updated: 2025/09/15 18:16:02 by mohchaib         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "miniRT_bonus.h"
+#include "miniRT.h"
 
-void	parse_scene_bonus(char *filename)
+void	execute_raytracing(void)
 {
-	printf("Parsing scene file (bonus): %s\n", filename);
-	// TODO: Implement bonus scene parsing logic with additional features
+	printf("Executing raytracing...\n");
+	// TODO: Implement raytracing logic
 }
