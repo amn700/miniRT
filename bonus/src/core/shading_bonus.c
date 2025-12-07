@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   shading.c                                          :+:      :+:    :+:   */
+/*   shading_bonus.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
+/*   By: mohchaib <mohchaib@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/02 00:00:00 by amn               #+#    #+#             */
-/*   Updated: 2025/12/03 06:11:16 by amn              ###   ########.fr       */
+/*   Updated: 2025/12/07 11:44:58 by mohchaib         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,6 +41,8 @@ static t_tuple	get_material_contribution(t_comps *comp, t_light *light, \
 	return ((t_tuple){0, 0, 0, 0});
 }
 
+t_tuple reflected_color(t_world world, t_comps *comps);
+
 t_tuple	shade_hit(t_world world, t_comps *comp)
 {
 	t_tuple	final_color;
@@ -59,5 +61,5 @@ t_tuple	shade_hit(t_world world, t_comps *comp)
 		light = light->next;
 	}
 	final_color.w = 0;
-	return (final_color);
+	return (add_tuple(final_color, reflected_color(world, comp)));
 }

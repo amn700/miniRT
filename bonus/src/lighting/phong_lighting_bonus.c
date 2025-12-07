@@ -48,3 +48,18 @@ t_tuple lighting(t_material material, t_light light, t_tuple position, t_tuple e
     result.w = 0;  // Ensure w component is 0 for colors
     return result;
 }
+
+t_tuple reflected_color(t_world world, t_comps *comps)
+{
+    t_ray reflect_ray;
+    t_tuple color;
+
+    if (!comps->obj->shape.cy.material.reflective)
+        return ((t_tuple){0,0,0,0});
+    else
+    {
+        reflect_ray = (t_ray){comps->over_point, comps->reflectv};
+        color = color_at(world, reflect_ray);
+    }
+    return tuple_scalar_mult(color, comps->obj->shape.cy.material.reflective);
+}

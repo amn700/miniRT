@@ -19,6 +19,7 @@ t_comps	*new_comps(void)
 		return NULL;
 	comp->eyev = (t_tuple){0,0,0,0};
 	comp->normalv = (t_tuple){0,0,0,0};
+	comp->reflectv = (t_tuple){0,0,0,0};
 	comp->point = (t_tuple){0,0,0,1};
 	comp->over_point = (t_tuple){0,0,0,1};
 	comp->t = 0.0;
@@ -43,10 +44,8 @@ t_comps	*prepare_computations(t_inters *intersection, t_ray ray)
 	else if (new->obj->type == OBJ_PLANE)
 		new->normalv = plane_normal_at(new->obj->shape.pl);
 	else if (new->obj->type == OBJ_CYLINDER)
-	{
 		new->normalv = cylinder_normal_at(new->obj->shape.cy, new->point);
-	}
-	
+
 	// Calculate over_point BEFORE flipping normal - always offset away from true surface
 	// Use larger epsilon for planes to prevent shadow acne at shallow angles
 	// float epsilon = /*(new->obj->type == OBJ_PLANE) ? PLANE_EPSILON : */EPSILON;
@@ -66,5 +65,6 @@ t_comps	*prepare_computations(t_inters *intersection, t_ray ray)
 		// For outside hits, offset along original normal (away from surface)
 		new->over_point = add_tuple(new->point, tuple_scalar_mult(original_normal, EPSILON));
 	}
+	new->reflectv = reflect(ray.direction, new->normalv);
 	return new;
 }
