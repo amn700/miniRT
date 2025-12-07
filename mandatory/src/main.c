@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
+/*   By: mohchaib <mohchaib@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/02 00:00:00 by amn               #+#    #+#             */
-/*   Updated: 2025/12/03 06:16:26 by amn              ###   ########.fr       */
+/*   Updated: 2025/12/07 07:38:05 by mohchaib         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -84,7 +84,7 @@ int	main(int argc, char **argv)
 	t_data		data;
 	t_camera	cam;
 
-	data = (t_data){0};
+	data = (t_data){};
 	if (argc != 2)
 	{
 		printf("❌ Usage: %s <scene_file.rt>\n", argv[0]);

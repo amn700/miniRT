@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   miniRT.h                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
+/*   By: mohchaib <mohchaib@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/01/01 00:00:00 by amn700            #+#    #+#             */
-/*   Updated: 2025/12/03 01:31:43 by amn              ###   ########.fr       */
+/*   Updated: 2025/12/07 07:23:41 by mohchaib         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,7 +33,7 @@
 # include "utils.h"
 
 void	free_objects_and_lights(t_data *data);
-# define M_PI		3.14159265358979323846
+// # define M_PI		3.14159265358979323846
 
 typedef struct s_data
 {
