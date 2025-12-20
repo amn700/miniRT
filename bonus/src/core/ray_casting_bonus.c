@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   ray_casting.c                                      :+:      :+:    :+:   */
+/*   ray_casting_bonus.c                                :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/02 00:00:00 by amn               #+#    #+#             */
-/*   Updated: 2025/12/03 05:48:42 by amn              ###   ########.fr       */
+/*   Updated: 2025/12/09 10:29:46 by amn              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,7 +36,7 @@ static t_inters	*find_hit_intersection(t_inters *intersections, float hit_t)
 	return (hit_i);
 }
 
-t_tuple	color_at(t_world world, t_ray ray)
+t_tuple	color_at(t_world world, t_ray ray, int depth)
 {
 	t_inters	*intersections;
 	float		hit_t;
@@ -44,6 +44,8 @@ t_tuple	color_at(t_world world, t_ray ray)
 	t_comps		*comp;
 	t_tuple		color;
 
+	if (depth <= 0)
+		return ((t_tuple){0, 0, 0, 0});
 	intersections = intersect_world(world, ray);
 	if (!intersections)
 		return ((t_tuple){0, 0, 0, 0});
@@ -54,8 +56,8 @@ t_tuple	color_at(t_world world, t_ray ray)
 		return ((t_tuple){0, 0, 0, 0});
 	}
 	hit_i = find_hit_intersection(intersections, hit_t);
-	comp = prepare_computations(hit_i, ray);
-	color = shade_hit(world, comp);
+	comp = prepare_computations(hit_i, ray, intersections);
+	color = shade_hit(world, comp, depth);
 	free(comp);
 	cleanup_intersections(intersections);
 	return (color);

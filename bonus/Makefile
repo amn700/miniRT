@@ -3,10 +3,10 @@
 #                                                         :::      ::::::::    #
 #    Makefile                                           :+:      :+:    :+:    #
 #                                                     +:+ +:+         +:+      #
-#    By: mohchaib <mohchaib@student.42.fr>          +#+  +:+       +#+         #
+#    By: amn <amn@student.42.fr>                    +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2024/01/01 00:00:00 by amn700            #+#    #+#              #
-#    Updated: 2025/12/07 09:12:29 by mohchaib         ###   ########.fr        #
+#    Updated: 2025/12/14 23:01:57 by amn              ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -22,9 +22,9 @@ MATH_FLAGS = -lm
 # Platform-specific MLX42 flags
 # UNAME_S := $(shell uname -s)
 # ifeq ($(UNAME_S),Darwin)
-MLX_FLAGS = -framework Cocoa -framework OpenGL -framework IOKit
+# MLX_FLAGS = -framework Cocoa -framework OpenGL -framework IOKit
 # else
-# MLX_FLAGS = -ldl -lglfw -pthread -lX11 -lGL -lrt -lXrandr -lXinerama -lXcursor -lXi -lXxf86vm
+MLX_FLAGS = -ldl -lglfw -pthread -lX11 -lGL -lrt -lXrandr -lXinerama -lXcursor -lXi -lXxf86vm
 # endif
 # Directories
 SRC_DIR = src
@@ -49,6 +49,7 @@ SRCS = $(SRC_DIR)/main_bonus.c \
 	   $(SRC_DIR)/core/world_bonus.c \
 	   $(SRC_DIR)/core/computations_bonus.c \
 	   $(SRC_DIR)/core/intersections_bonus.c \
+	   $(SRC_DIR)/core/refraction_helpers_bonus.c \
 	   $(SRC_DIR)/math/tuple_basic_bonus.c \
 	   $(SRC_DIR)/math/tuple_arithmetic_bonus.c \
 	   $(SRC_DIR)/math/vector_basic_bonus.c \
@@ -85,7 +86,8 @@ SRCS = $(SRC_DIR)/main_bonus.c \
 	   $(SRC_DIR)/parsing/scene_extractors_bonus.c \
 	   $(SRC_DIR)/parsing/split_bonus.c \
 	   $(SRC_DIR)/parsing/apply_ambient_bonus.c \
-	   $(SRC_DIR)/parsing/debug_parsing_bonus.c
+	   $(SRC_DIR)/parsing/debug_parsing_bonus.c \
+	   $(SRC_DIR)/parsing/material_params_bonus.c
 
 # Get Next Line sources
 GNL_SRCS = $(GNL_DIR)/get_next_line.c \
@@ -94,11 +96,13 @@ GNL_SRCS = $(GNL_DIR)/get_next_line.c \
 # Object files
 OBJS = $(SRCS:$(SRC_DIR)/%_bonus.c=$(OBJ_DIR)/%.o)
 GNL_OBJS = $(GNL_SRCS:$(GNL_DIR)/%.c=$(OBJ_DIR)/%.o)
+EXTRA_SRCS = $(SRC_DIR)/paterns/patern.c
+EXTRA_OBJS = $(EXTRA_SRCS:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
 
 # Library files
 LIBFT = $(LIBFT_DIR)/libft.a
 MLX42 = ../MLX42/build/libmlx42.a
-LIBGLFW3 = ../MLX42/libglfw3.a
+# LIBGLFW3 = ../MLX42/libglfw3.a  # macOS only, Linux uses -lglfw flag
 
 # Colors for output
 GREEN = \033[0;32m
@@ -120,6 +124,7 @@ $(OBJ_DIR):
 	@mkdir -p $(OBJ_DIR)/geometry
 	@mkdir -p $(OBJ_DIR)/lighting
 	@mkdir -p $(OBJ_DIR)/rendering
+	@mkdir -p $(OBJ_DIR)/paterns
 
 # Build libft
 $(LIBFT):
@@ -135,10 +140,15 @@ $(OBJ_DIR)/%.o: $(GNL_DIR)/%.c | $(OBJ_DIR)
 	@echo "$(GREEN)Compiling $<$(NC)"
 	@$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
+$(OBJ_DIR)/%.o: $(SRC_DIR)/%.c | $(OBJ_DIR)
+	@echo "$(GREEN)Compiling $<$(NC)"
+	@mkdir -p $(dir $@)
+	@$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+
 # Main executable
-$(NAME): $(OBJS) $(GNL_OBJS) $(LIBFT)
+$(NAME): $(OBJS) $(EXTRA_OBJS) $(GNL_OBJS) $(LIBFT)
 	@echo "$(YELLOW)Linking $(NAME)...$(NC)"
-	@$(CC) $(CFLAGS) -o $(NAME) $(OBJS) $(GNL_OBJS) $(LIBFT) $(MLX42) $(MLX_FLAGS) $(MATH_FLAGS) $(LIBGLFW3)
+	@$(CC) $(CFLAGS) -o $(NAME) $(OBJS) $(EXTRA_OBJS) $(GNL_OBJS) $(LIBFT) $(MLX42) $(MLX_FLAGS) $(MATH_FLAGS)
 	@echo "$(GREEN)$(NAME) compiled successfully!$(NC)"
 
 # Clean object files

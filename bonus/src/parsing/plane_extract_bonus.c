@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   plane_extract.c                                    :+:      :+:    :+:   */
+/*   plane_extract_bonus.c                              :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/02 00:00:00 by amn               #+#    #+#             */
-/*   Updated: 2025/12/02 22:48:42 by amn              ###   ########.fr       */
+/*   Updated: 2025/12/09 07:31:59 by amn              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,11 +38,13 @@ bool	plane_extract(char *line, t_data *data)
 	t_plane		pl;
 	t_object	*pl_obj;
 	char		**fields;
+	int			field_count;
 
 	fields = ft_split_rt(line, " \t,\n");
 	if (!fields)
 		return (false);
-	if (!check_fields_num(fields, 10))
+	field_count = count_fields(fields);
+	if (field_count < 10)
 		return (free_matrix(fields), false);
 	if (ft_strncmp(fields[0], "pl", 3) != 0)
 		return (free_matrix(fields), false);
@@ -55,6 +57,8 @@ bool	plane_extract(char *line, t_data *data)
 	pl = plane();
 	pl.material = material();
 	setup_plane_data(&pl, fields);
+	if (field_count > 10 && !parse_material_params(fields, 10, &pl.material))
+		return (free_matrix(fields), false);
 	pl_obj = new_object(OBJ_PLANE, (t_shapes){.pl = pl});
 	ft_add_object(&data->object, pl_obj);
 	return (free_matrix(fields), true);

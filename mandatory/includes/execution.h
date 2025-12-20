@@ -39,9 +39,7 @@ t_inters *intersect_world(t_world world, t_ray ray);
 t_object *new_object(t_obj_type type, t_shapes shape);
 t_light *new_light(t_tuple point, t_tuple color);
 t_comps	*prepare_computations(t_inters *intersection, t_ray ray);
-// void	draw_line(t_screen one, t_screen two, mlx_image_t *img, int color);
 
-//i want all the prototypes of the function in the files in src
 bool	f_equal(float a, float b);
 bool	tuple_comparison(t_tuple a, t_tuple b);
 t_tuple add_tuple(t_tuple a, t_tuple b);
@@ -75,7 +73,6 @@ float		cofactor(t_matrix m, int row, int col);
 bool		is_invertible(t_matrix m);
 t_matrix	inverse_matrix(t_matrix m);
 t_ray       transform_ray(t_ray ray, t_matrix m);
-// t_matrix	chain_transformations(t_matrix *matrices, int count);
 t_sphere	sp_transform(t_matrix m, t_sphere sp);
 t_tuple 	sphere_normal_at(t_sphere sp, t_tuple p);
 t_material material(void);
@@ -88,7 +85,6 @@ int convert_color(t_tuple c);
 t_tuple point(int pixel_x, int pixel_y, int canvas_width);
 
 void sort_intersections(t_inters **lst);
-// t_inters *intersect_sphere(t_sphere sp, t_ray ray);
 t_tuple	position(t_ray ray, float distance);
 t_inters *intersection(float t, t_shapes shape);
 t_inters *intersections_new(void);

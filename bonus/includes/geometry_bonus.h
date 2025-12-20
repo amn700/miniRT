@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   geometry_bonus.h                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: codespace <codespace@student.42.fr>        +#+  +:+       +#+        */
+/*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/02 00:00:00 by amn               #+#    #+#             */
-/*   Updated: 2025/12/07 08:08:16 by codespace        ###   ########.fr       */
+/*   Updated: 2025/12/19 09:31:24 by amn              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,7 +16,7 @@
 # include "types_bonus.h"
 
 # define EPSILON 0.001f
-# define PLANE_EPSILON 0.1f
+# define PLANE_EPSILON 0.001f
 
 t_sphere	sphere(void);
 t_material	material(void);

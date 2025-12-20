@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   render.c                                           :+:      :+:    :+:   */
+/*   render_bonus.c                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/02 00:00:00 by amn               #+#    #+#             */
-/*   Updated: 2025/12/02 22:48:42 by amn              ###   ########.fr       */
+/*   Updated: 2025/12/14 23:52:24 by amn              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,25 +17,38 @@ static void	print_progress_bar(int current, int total, int bar_width)
 	float	progress;
 	int		pos;
 	int		i;
+	char	percent_buf[8];
+	int		pct;
 
-	progress = (float)current / total;
-	pos = bar_width * progress;
-	printf("\r[");
+	progress = total > 0 ? (float)current / (float)total : 0.0f;
+	if (progress < 0.0f)
+		progress = 0.0f;
+	if (progress > 1.0f)
+		progress = 1.0f;
+	pos = (int)(bar_width * progress);
+	write(1, "\r[", 2);
 	i = 0;
 	while (i < bar_width)
 	{
 		if (i < pos)
-			printf("█");
-		else if (i == pos)
-			printf(">");
+			write(1, "#", 1);
+		else if (i == pos && pos < bar_width)
+			write(1, ">", 1);
 		else
-			printf(" ");
+			write(1, " ", 1);
 		i++;
 	}
-	printf("] %d%%", (int)(progress * 100));
-	fflush(stdout);
+	write(1, "] ", 2);
+	pct = (int)(progress * 100.0f);
+	if (pct < 0)
+		pct = 0;
+	if (pct > 100)
+		pct = 100;
+	int n = snprintf(percent_buf, sizeof(percent_buf), "%d%%", pct);
+	if (n > 0)
+		write(1, percent_buf, (size_t)n);
 	if (current == total)
-		printf("\n");
+		write(1, "\n", 1);
 }
 
 static uint32_t	tuple_to_pixel(t_tuple color)
@@ -60,7 +73,7 @@ static void	render_pixel(mlx_image_t *img, t_camera cam, \
 	uint32_t	pixel_color;
 
 	ray = ray_for_pixel(cam, (double)coords[0], (double)coords[1]);
-	color = color_at(world, ray);
+	color = color_at(world, ray, MAX_REFLECTION_DEPTH);
 	pixel_color = tuple_to_pixel(color);
 	mlx_put_pixel(img, coords[0], coords[1], pixel_color);
 }
@@ -79,17 +92,19 @@ mlx_image_t	*render(mlx_t *mlx, t_camera cam, t_world world)
 	coords[3] = 0;
 	printf("\n🎨 Rendering %dx%d scene...\n", (int)cam.h_view, \
 		(int)cam.v_view);
+	printf("\r[                                                  ] 0%%");
+	fflush(stdout);
 	coords[1] = 0;
 	while (coords[1] < (int)cam.v_view)
 	{
 		coords[0] = 0;
 		while (coords[0] < (int)cam.h_view)
 		{
-			render_pixel(img, cam, world, coords);
-			coords[3]++;
-			if ((coords[3] * 100) / coords[2] != ((coords[3] - 1) * 100) / coords[2])
-				print_progress_bar(coords[3], coords[2], 50);
-			coords[0]++;
+		render_pixel(img, cam, world, coords);
+		coords[3]++;
+		if ((coords[3] * 100) / coords[2] != ((coords[3] - 1) * 100) / coords[2])
+			print_progress_bar(coords[3], coords[2], 50);
+		coords[0]++;
 		}
 		coords[1]++;
 	}

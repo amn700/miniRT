@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   computations.c                                     :+:      :+:    :+:   */
+/*   computations_bonus.c                               :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/02 00:00:00 by amn               #+#    #+#             */
-/*   Updated: 2025/12/02 22:48:42 by amn              ###   ########.fr       */
+/*   Updated: 2025/12/09 10:29:46 by amn              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,9 +23,12 @@ static t_comps	*new_comps(void)
 	comp->normalv = (t_tuple){0, 0, 0, 0};
 	comp->point = (t_tuple){0, 0, 0, 1};
 	comp->over_point = (t_tuple){0, 0, 0, 1};
+	comp->under_point = (t_tuple){0, 0, 0, 1};
 	comp->t = 0.0;
 	comp->obj = NULL;
 	comp->inside = false;
+	comp->n1 = 1.0;
+	comp->n2 = 1.0;
 	return (comp);
 }
 
@@ -39,7 +42,7 @@ static void	get_normal_vector(t_comps *new)
 		new->normalv = cylinder_normal_at(new->obj->shape.cy, new->point);
 }
 
-t_comps	*prepare_computations(t_inters *intersection, t_ray ray)
+t_comps	*prepare_computations(t_inters *intersection, t_ray ray, t_inters *intersections)
 {
 	t_comps	*new;
 	t_tuple	original_normal;
@@ -59,12 +62,18 @@ t_comps	*prepare_computations(t_inters *intersection, t_ray ray)
 		new->normalv = negate_tuple(new->normalv);
 		new->over_point = add_tuple(new->point, \
 			tuple_scalar_mult(new->normalv, EPSILON));
+		new->under_point = substract_tuple(new->point, \
+			tuple_scalar_mult(new->normalv, EPSILON));
 	}
 	else
 	{
 		new->inside = false;
 		new->over_point = add_tuple(new->point, \
 			tuple_scalar_mult(original_normal, EPSILON));
+		new->under_point = substract_tuple(new->point, \
+			tuple_scalar_mult(original_normal, EPSILON));
 	}
+	new->reflectv = reflect(ray.direction, new->normalv);
+	compute_n1_n2(intersection, intersections, new);
 	return (new);
 }

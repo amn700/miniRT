@@ -6,7 +6,7 @@
 /*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/01/01 00:00:00 by amn700            #+#    #+#             */
-/*   Updated: 2025/12/02 21:05:44 by amn              ###   ########.fr       */
+/*   Updated: 2025/12/07 13:24:58 by amn              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -61,21 +61,5 @@ bool	complete_parsing(char *file, t_data *data)
 	if (!extract_data(file, data))
 		return (false);
 	apply_ambient_to_objects(data);
-	// check_parsed_data(data);
 	return (true);
 }
-
-// int main(int argc, char **argv)
-// {
-// 	t_data	data;
-
-// 	if (argc != 2)
-// 	{
-// 		printf("Error:\nwrong number of arguments. usage: ./miniRT <scene.rt>\n");
-// 		return (1);
-// 	}
-// 	if (!complete_parsing(argv[1], &data))
-// 		return (1);
-// 	// Further processing with parsed data...
-// 	return (0);
-// }

@@ -43,14 +43,3 @@ bool    intersect_plane(t_plane *pl, t_ray ray, t_inters **intersections, \
     ft_add_intersection(intersections, new_inters);
     return true;
 }
-
-// bool aio_intersect(t_object *obj, t_ray ray, t_inters **intersections)
-// {
-//     if (obj->type == OBJ_PLANE)
-//         return intersect_plane(&obj->shape.pl, ray, intersections);
-//     else if (obj->type == OBJ_SPHERE)
-//         return intersect_sphere(&obj->shape.sp, ray, intersections);
-//     else if (obj->type == OBJ_CYLINDER)
-//         return intersect_cylinder(&obj->shape.cy, ray, intersections);
-//     return true;
-// }

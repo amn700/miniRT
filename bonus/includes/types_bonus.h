@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   types_bonus.h                                      :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mohchaib <mohchaib@student.42.fr>          +#+  +:+       +#+        */
+/*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/02 00:00:00 by amn               #+#    #+#             */
-/*   Updated: 2025/12/07 11:23:55 by mohchaib         ###   ########.fr       */
+/*   Updated: 2025/12/18 21:39:25 by amn              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -53,6 +53,16 @@ typedef enum e_obj_type
 	OBJ_CYLINDER
 }	t_obj_type;
 
+typedef struct s_pattern
+{
+    t_tuple		a;
+    t_tuple		b;
+	t_tuple     (*at)(struct s_pattern pattern, t_tuple point);
+	t_matrix    transform;
+	t_matrix    inv_transform;
+	bool        has_transform;
+}           	t_pattern;
+
 typedef struct s_material
 {
 	t_tuple	color;
@@ -61,6 +71,9 @@ typedef struct s_material
 	float	specular;
 	float	shininess;
 	float	reflective;
+	float	transparency;
+	float	refract_index;
+	t_pattern	pattern;
 }	t_material;
 
 typedef struct s_sphere
@@ -149,7 +162,10 @@ typedef struct s_computations
 	t_tuple		normalv;
 	t_tuple		reflectv;
 	t_tuple		over_point;
+	t_tuple		under_point;
 	bool		inside;
+	float		n1;
+	float		n2;
 }	t_comps;
 
 typedef struct s_world
@@ -159,10 +175,10 @@ typedef struct s_world
 	t_tuple		ambient_color;
 }	t_world;
 
-typedef struct s_screen
-{
-	double	x;
-	double	y;
-}	t_screen;
+// typedef struct s_screen
+// {
+// 	double	x;
+// 	double	y;
+// }	t_screen;
 
 #endif

@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   sphere_extract.c                                   :+:      :+:    :+:   */
+/*   sphere_extract_bonus.c                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/02 00:00:00 by amn               #+#    #+#             */
-/*   Updated: 2025/12/02 22:48:42 by amn              ###   ########.fr       */
+/*   Updated: 2025/12/09 07:31:59 by amn              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,11 +40,13 @@ bool	sphere_extract(char *line, t_data *data)
 	char		**fields;
 	t_sphere	sp;
 	t_object	*sp_obj;
+	int			field_count;
 
 	fields = ft_split_rt(line, " \t,\n");
 	if (!fields)
 		return (false);
-	if (!check_fields_num(fields, 8))
+	field_count = count_fields(fields);
+	if (field_count < 8)
 		return (free_matrix(fields), false);
 	if (ft_strncmp(fields[0], "sp", 3) != 0)
 		return (free_matrix(fields), false);
@@ -58,6 +60,8 @@ bool	sphere_extract(char *line, t_data *data)
 	sp = sphere();
 	sp.material = material();
 	setup_sphere_transform(&sp, fields);
+	if (field_count > 8 && !parse_material_params(fields, 8, &sp.material))
+		return (free_matrix(fields), false);
 	sp_obj = new_object(OBJ_SPHERE, (t_shapes){.sp = sp});
 	ft_add_object(&data->object, sp_obj);
 	return (free_matrix(fields), true);

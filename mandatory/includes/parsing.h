@@ -6,7 +6,7 @@
 /*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/02 00:00:00 by amn               #+#    #+#             */
-/*   Updated: 2025/12/02 22:48:42 by amn              ###   ########.fr       */
+/*   Updated: 2025/12/07 13:24:58 by amn              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,30 +33,3 @@ void	print_matrix(const char *label, t_matrix m);
 void	debug_world_state(t_world world, t_camera cam);
 
 #endif
-
-
-
-
-// <R,G,B>
-
-
-//objects sphere/plane/cylinder
-//sp <x,y,z> <diameter> <R,G,B> 
-
-// <coordinates (x,y,z)>
-
-//  <diameter>  must be positive
-// ratio float (0.0 <=> 1.0)
-// float
-
-//pl <x,y,z> <orientation x,y,z> <R,G,B>
-//Orientation vector (x,y,z) → normalized direction vector (must be in [-1,1] and not zero).
-// <FOV [0, 180]>
-// unsigned int
-// A <lighting ratio float (0.0 <=> 1.0)>		<R,G,B>
-// C <coordinates (x,y,z)>						<orientation vector (x,y,z)> 				<FOV>
-
-// L <coordinates (x,y,z)>						<brightness ratio float (0.0 <=> 1.0)>		<R,G,B>
-
-//cy <x,y,z> <orientation x,y,z> <diameter> <height> <R,G,B>
-// A union of t_sphere, t_plane, t_cylinder inside a generic t_object, plus an enum telling which type it is.

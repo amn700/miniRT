@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   rays_bonus.c                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mohchaib <mohchaib@student.42.fr>          +#+  +:+       +#+        */
+/*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/22 09:30:52 by amn               #+#    #+#             */
-/*   Updated: 2025/12/07 11:27:17 by mohchaib         ###   ########.fr       */
+/*   Updated: 2025/12/09 07:39:11 by amn              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -166,8 +166,10 @@ t_material material(void)
         .ambient = 0.1,
         .diffuse = 0.9,
         .specular = 0.9,
-		.reflective = 0.0,
-        .shininess = 200.0
+		.reflective = 0.5,
+        .shininess = 200.0,
+		.transparency = 0.0,
+		.refract_index = 1.0
     };
 }
 
@@ -179,6 +181,19 @@ t_sphere	sphere(void)
 		.center = (t_tuple){0,0,0,1},
 		.material = material()};
 }
+
+t_sphere	glass_sphere(void)
+{
+	return (t_sphere){
+		.trans = identity(),
+		.diam = 1,
+		.center = (t_tuple){0,0,0,1},
+		.material = material(),
+		.material.transparency = 1.0,
+		.material.refract_index = 1.5
+	};
+}
+
 t_sphere	sp_transform(t_matrix m, t_sphere sp)
 {
 	t_tuple new_center = multiply_matrix_by_tuple(m, sp.center);

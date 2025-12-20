@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parsing_bonus.h                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: codespace <codespace@student.42.fr>        +#+  +:+       +#+        */
+/*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/02 00:00:00 by amn               #+#    #+#             */
-/*   Updated: 2025/12/07 08:09:43 by codespace        ###   ########.fr       */
+/*   Updated: 2025/12/09 07:31:59 by amn              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,6 +31,8 @@ bool	f_range_validator(float min, float max, char *line);
 void	check_parsed_data(t_data *data);
 void	print_matrix(const char *label, t_matrix m);
 void	debug_world_state(t_world world, t_camera cam);
+bool	parse_material_params(char **fields, int start_idx, t_material *mat);
+int		count_fields(char **fields);
 
 #endif
 

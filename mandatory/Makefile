@@ -3,10 +3,10 @@
 #                                                         :::      ::::::::    #
 #    Makefile                                           :+:      :+:    :+:    #
 #                                                     +:+ +:+         +:+      #
-#    By: mohchaib <mohchaib@student.42.fr>          +#+  +:+       +#+         #
+#    By: amn <amn@student.42.fr>                    +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2024/01/01 00:00:00 by amn700            #+#    #+#              #
-#    Updated: 2025/12/07 07:36:52 by mohchaib         ###   ########.fr        #
+#    Updated: 2025/12/07 13:24:58 by amn              ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -19,8 +19,8 @@ CFLAGS = -Wall -Wextra -Werror -g #-fsanitize=address
 # Math library flag
 MATH_FLAGS = -lm
 # Linux MLX42 flags (do not repeat the static archive name here — it's in $(MLX42))
-# MLX_FLAGS = -ldl -lglfw -pthread -lX11 -lGL -lrt -lXrandr -lXinerama -lXcursor -lXi -lXxf86vm
-MLX_FLAGS = -framework Cocoa -framework OpenGL -framework IOKit
+MLX_FLAGS = -ldl -lglfw -pthread -lX11 -lGL -lrt -lXrandr -lXinerama -lXcursor -lXi -lXxf86vm
+# MLX_FLAGS = -framework Cocoa -framework OpenGL -framework IOKit
 # Directories
 SRC_DIR = src
 OBJ_DIR = obj
@@ -79,8 +79,7 @@ SRCS = $(SRC_DIR)/main.c \
 	   $(SRC_DIR)/parsing/cylinder_extract.c \
 	   $(SRC_DIR)/parsing/scene_extractors.c \
 	   $(SRC_DIR)/parsing/split.c \
-	   $(SRC_DIR)/parsing/apply_ambient.c \
-	   $(SRC_DIR)/parsing/debug_parsing.c
+	   $(SRC_DIR)/parsing/apply_ambient.c
 
 # Get Next Line sources
 GNL_SRCS = $(GNL_DIR)/get_next_line.c \
@@ -93,7 +92,7 @@ GNL_OBJS = $(GNL_SRCS:$(GNL_DIR)/%.c=$(OBJ_DIR)/%.o)
 # Library files
 LIBFT = $(LIBFT_DIR)/libft.a
 MLX42 = ../MLX42/build/libmlx42.a
-LIBGLFW3 = ../MLX42/libglfw3.a
+# LIBGLFW3 = ../MLX42/libglfw3.a  # macOS only, Linux uses -lglfw flag
 
 # Colors for output
 GREEN = \033[0;32m
@@ -133,7 +132,7 @@ $(OBJ_DIR)/%.o: $(GNL_DIR)/%.c | $(OBJ_DIR)
 # Main executable
 $(NAME): $(OBJS) $(GNL_OBJS) $(LIBFT)
 	@echo "$(YELLOW)Linking $(NAME)...$(NC)"
-	@$(CC) $(CFLAGS) -o $(NAME) $(OBJS) $(GNL_OBJS) $(LIBFT) $(MLX42) $(MLX_FLAGS) $(MATH_FLAGS) $(LIBGLFW3)
+	@$(CC) $(CFLAGS) -o $(NAME) $(OBJS) $(GNL_OBJS) $(LIBFT) $(MLX42) $(MLX_FLAGS) $(MATH_FLAGS)
 	@echo "$(GREEN)$(NAME) compiled successfully!$(NC)"
 
 # Clean object files

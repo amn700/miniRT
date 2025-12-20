@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   miniRT_bonus.h                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: codespace <codespace@student.42.fr>        +#+  +:+       +#+        */
+/*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/01/01 00:00:00 by amn700            #+#    #+#             */
-/*   Updated: 2025/12/07 08:04:55 by codespace        ###   ########.fr       */
+/*   Updated: 2025/12/14 23:01:57 by amn              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,9 +20,13 @@
 # include <stdio.h>
 # include <stdlib.h>
 # include <math.h>
-# include "../MLX42/include/MLX42/MLX42.h"
-# include "../get_next_line/get_next_line.h"
-# include "../libft/libft.h"
+# ifndef MLX42_TYPES_DECL
+#  define MLX42_TYPES_DECL
+typedef struct mlx mlx_t;
+typedef struct mlx_image mlx_image_t;
+# endif
+# include "get_next_line.h"
+# include "libft.h"
 # include "types_bonus.h"
 # include "math_ops_bonus.h"
 # include "geometry_bonus.h"
@@ -31,6 +35,14 @@
 # include "parsing_bonus.h"
 # include "rendering_bonus.h"
 # include "utils_bonus.h"
+
+// Patterns API
+t_pattern	stripe_patern(t_tuple a, t_tuple b);
+t_pattern	ring_pattern(t_tuple a, t_tuple b);
+t_pattern	checkers_pattern(t_tuple a, t_tuple b);
+t_tuple		stripe_at(t_pattern pattern, t_tuple point);
+t_tuple		ring_at(t_pattern pattern, t_tuple point);
+t_tuple		checkers_at(t_pattern pattern, t_tuple point);
 
 void	free_objects_and_lights(t_data *data);
 // # define M_PI		3.14159265358979323846

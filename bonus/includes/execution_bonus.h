@@ -6,7 +6,7 @@
 #endif
 
 #ifndef PLANE_EPSILON
-# define PLANE_EPSILON 0.1f
+# define PLANE_EPSILON 0.001f
 #endif
 
 typedef struct s_screen

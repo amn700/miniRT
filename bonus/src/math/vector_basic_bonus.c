@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   vector_basic.c                                     :+:      :+:    :+:   */
+/*   vector_basic_bonus.c                               :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/02 00:00:00 by amn               #+#    #+#             */
-/*   Updated: 2025/12/02 22:48:42 by amn              ###   ########.fr       */
+/*   Updated: 2025/12/15 18:36:00 by amn              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,7 +24,7 @@ t_tuple	normalizing_vector(t_tuple v)
 	mag = vector_magnitude(v);
 	if (mag == 0)
 		return (v);
-	return ((t_tuple){v.x / mag, v.y / mag, v.z / mag, v.w / mag});
+	return ((t_tuple){v.x / mag, v.y / mag, v.z / mag, 0});
 }
 
 float	vecs_dot_product(t_tuple va, t_tuple vb)

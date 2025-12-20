@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   scene_extractors.c                                 :+:      :+:    :+:   */
+/*   scene_extractors_bonus.c                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/02 00:00:00 by amn               #+#    #+#             */
-/*   Updated: 2025/12/03 01:39:12 by amn              ###   ########.fr       */
+/*   Updated: 2025/12/15 19:19:25 by amn              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -70,6 +70,14 @@ bool	extract_data(char *file, t_data *data)
 	}
 	close(fd);
 	if (!parser.ambl_set || !parser.cam_set || !parser.light_set)
+	{
+		if (!parser.ambl_set)
+			printf("❌ Error: Missing ambient light (A)\n");
+		if (!parser.cam_set)
+			printf("❌ Error: Missing camera (C)\n");
+		if (!parser.light_set)
+			printf("❌ Error: Missing light source (L)\n");
 		return (free_objects_and_lights(data), false);
+	}
 	return (true);
 }

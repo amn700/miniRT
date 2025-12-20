@@ -24,3 +24,8 @@ MLX42/build/
 *.swp
 *.swo
 .vscode/settings.json
+
+# Makefiles (platform-specific)
+Makefile
+*/Makefile
+**/Makefile

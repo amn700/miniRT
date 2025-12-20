@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   cylinder_extract.c                                 :+:      :+:    :+:   */
+/*   cylinder_extract_bonus.c                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: amn <amn@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/02 00:00:00 by amn               #+#    #+#             */
-/*   Updated: 2025/12/02 22:48:42 by amn              ###   ########.fr       */
+/*   Updated: 2025/12/09 07:31:59 by amn              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -49,11 +49,13 @@ bool	cylinder_extract(char *line, t_data *data)
 	t_cylinder	cl;
 	t_object	*cl_obj;
 	char		**fields;
+	int			field_count;
 
 	fields = ft_split_rt(line, " \t,\n");
 	if (!fields)
 		return (false);
-	if (!check_fields_num(fields, 12))
+	field_count = count_fields(fields);
+	if (field_count < 12)
 		return (free_matrix(fields), false);
 	if (ft_strncmp(fields[0], "cy", 3) != 0)
 		return (free_matrix(fields), false);
@@ -72,6 +74,8 @@ bool	cylinder_extract(char *line, t_data *data)
 	cl = cylinder();
 	cl.material = material();
 	setup_cylinder_data(&cl, fields);
+	if (field_count > 12 && !parse_material_params(fields, 12, &cl.material))
+		return (free_matrix(fields), false);
 	cl_obj = new_object(OBJ_CYLINDER, (t_shapes){.cy = cl});
 	ft_add_object(&data->object, cl_obj);
 	return (free_matrix(fields), true);
